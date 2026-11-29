@@ -104,6 +104,9 @@
                     <button onclick="switchView('mewp_new')" class="flex items-center w-full p-2 text-blue-700 hover:bg-blue-50 rounded text-left font-medium">
                         <span class="mr-3">🏗️</span> New MEWP Inspection
                     </button>
+                    <button onclick="switchView('harness_new')" class="flex items-center w-full p-2 text-blue-700 hover:bg-blue-50 rounded text-left font-medium">
+                        <span class="mr-3">🦺</span> New Harness Inspection
+                    </button>
 
                     <div class="border-t my-2"></div>
 
@@ -627,7 +630,121 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 3: HISTORY / SAVED FORMS                             -->
+            <!-- VIEW 3: HARNESS & LANYARD/SRL INSPECTION (AB / CSA Z259)  -->
+            <!-- ========================================================= -->
+            <div id="view-harness" class="hidden space-y-6">
+
+                <div id="harness-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold hidden">
+                    Draft Mode - Not Submitted
+                </div>
+
+                <!-- Remove-From-Service Alert -->
+                <div id="harness-defect-alert" class="hidden bg-red-600 text-white p-4 rounded-lg shadow font-bold text-sm">
+                    ⚠️ DEFECT IDENTIFIED — DO NOT USE THIS HARNESS OR CONNECTING DEVICE. Remove from service immediately, tag out, and report to your supervisor per Alberta OHS Code Part 9.
+                </div>
+
+                <!-- Equipment & Inspector Details -->
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1 border-b pb-2">Full Body Harness & Lanyard/SRL Inspection (Alberta OHS / CSA Z259)</h2>
+                    <p class="text-xs text-gray-500 mb-4">Required prior to each use (including MEWP operation). Inspect webbing, stitching, hardware, labels, and connecting devices.</p>
+                    <input type="hidden" id="harness-doc-id">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="harness-company" placeholder="Company Name" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-project" placeholder="Project / Site Name" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-inspector" placeholder="Worker / Inspector Name" class="w-full p-2 border rounded bg-gray-50">
+
+                        <select id="harness-type" class="w-full p-2 border rounded bg-gray-50">
+                            <option value="">Select Fall Protection Equipment...</option>
+                            <option value="Full Body Harness Only">Full Body Harness Only</option>
+                            <option value="Harness + Energy-Absorbing Lanyard">Harness + Energy-Absorbing Lanyard</option>
+                            <option value="Harness + SRL (Retractable)">Harness + SRL (Retractable)</option>
+                            <option value="Harness + Travel Restraint Lanyard">Harness + Travel Restraint Lanyard</option>
+                        </select>
+
+                        <input type="text" id="harness-manufacturer" placeholder="Manufacturer (e.g., 3M DBI-SALA, MSA)" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-model" placeholder="Model # / CSA Class (e.g., Class A)" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-serial" placeholder="Serial # / Lot #" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-mfg-date" placeholder="Date of Manufacture (MM/YYYY)" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-first-use" placeholder="Date of First Use (Optional)" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="harness-lanyard-serial" placeholder="Lanyard / SRL Serial # (If Applicable)" class="w-full p-2 border rounded bg-gray-50">
+                    </div>
+                </section>
+
+                <!-- Dynamic Harness Checklist Sections -->
+                <div id="harness-checklist-container" class="space-y-4"></div>
+
+                <!-- Final Determination & Comments -->
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Inspection Disposition</h2>
+
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded bg-gray-50 border">
+                        <span class="font-bold text-gray-800 text-sm">Equipment Status:</span>
+                        <div class="flex space-x-4 text-sm font-semibold">
+                            <label class="flex items-center space-x-2 text-green-700">
+                                <input type="radio" name="harness_safe" value="Pass" onchange="checkHarnessDefects()"><span>Pass — Safe for Use</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-red-700">
+                                <input type="radio" name="harness_safe" value="Fail" onchange="checkHarnessDefects()"><span>Fail — Remove from Service</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Defects Found / Corrective Action / Comments</label>
+                        <textarea id="harness-comments" rows="3" placeholder="Note any wear, defects, or removal-from-service actions..." class="w-full p-2 border rounded bg-gray-50"></textarea>
+                    </div>
+                </section>
+
+                <!-- Harness Signatures -->
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-6">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Signatures</h2>
+
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Worker / Inspector Signature</label>
+                        <canvas id="sig-harness-inspector" class="signature-pad"></canvas>
+                        <div class="flex justify-between items-center mt-2">
+                            <button onclick="clearPad('sig-harness-inspector')" class="text-xs text-red-500 underline">Clear</button>
+                            <button onclick="submitSignature('ts-harness-inspector')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 shadow-sm">Submit Signature</button>
+                        </div>
+                        <div id="ts-harness-inspector" class="text-xs text-gray-500 mt-2 font-mono text-right h-4"></div>
+                    </div>
+
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Supervisor Name (Optional / Required if Failed)</label>
+                        <input type="text" id="harness-supervisor-name" class="w-full p-2 mb-2 border rounded bg-white" placeholder="Enter Supervisor Name">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Supervisor Signature</label>
+                        <canvas id="sig-harness-supervisor" class="signature-pad"></canvas>
+                        <div class="flex justify-between items-center mt-2">
+                            <button onclick="clearPad('sig-harness-supervisor')" class="text-xs text-red-500 underline">Clear</button>
+                            <button onclick="submitSignature('ts-harness-supervisor')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 shadow-sm">Submit Signature</button>
+                        </div>
+                        <div id="ts-harness-supervisor" class="text-xs text-gray-500 mt-2 font-mono text-right h-4"></div>
+                    </div>
+                </section>
+
+                <!-- Harness Action Buttons -->
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <button onclick="saveHarnessDraft(this)" class="bg-yellow-500 text-white py-3 rounded-lg font-bold shadow hover:bg-yellow-600 transition">
+                        Save Draft
+                    </button>
+                    <button onclick="submitHarnessForm(this)" class="bg-green-700 text-white py-3 rounded-lg font-bold shadow hover:bg-green-800 transition">
+                        Submit Inspection
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="generateHarnessPDF()" class="bg-gray-600 text-white py-2 rounded-lg font-bold shadow hover:bg-gray-700 text-sm">
+                        Download PDF
+                    </button>
+                    <a id="harness-email-link" href="#" class="bg-gray-600 text-white py-2 rounded-lg font-bold shadow hover:bg-gray-700 text-center flex items-center justify-center text-sm">
+                        Draft Email
+                    </a>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 4: HISTORY / SAVED FORMS                             -->
             <!-- ========================================================= -->
             <div id="view-history" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm">
@@ -638,7 +755,7 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 4: COMPANY PROFILE                                   -->
+            <!-- VIEW 5: COMPANY PROFILE                                   -->
             <!-- ========================================================= -->
             <div id="view-profile" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm">
@@ -707,7 +824,7 @@
         const appId = 'flha-app-v1';
         let currentUser = null;
 
-        // --- MEWP Inspection Checklist Definition (Alberta OHS / CSA B354) ---
+        // --- MEWP Inspection Checklist (Alberta OHS / CSA B354) ---
         const MEWP_SECTIONS = [
             {
                 id: 'mewp-sec-docs',
@@ -771,25 +888,75 @@
             }
         ];
 
-        function buildMewpChecklist() {
-            const container = document.getElementById('mewp-checklist-container');
+        // --- Harness & Lanyard/SRL Checklist (Alberta OHS Part 9 / CSA Z259) ---
+        const HARNESS_SECTIONS = [
+            {
+                id: 'harness-sec-labels',
+                title: '1. Labels & Impact Indicators',
+                items: [
+                    'Manufacturer label, model, serial #, mfg date & CSA Z259.10 mark present and legible',
+                    'Fall / Impact indicators intact (not deployed, torn, or showing warning flags)',
+                    'Equipment within manufacturer service life and never subjected to a fall arrest'
+                ]
+            },
+            {
+                id: 'harness-sec-webbing',
+                title: '2. Webbing (Straps & Loops)',
+                items: [
+                    'Free of cuts, nicks, fraying, broken fibers, or pulled threads',
+                    'Free of burns, charring, welding spatter, or UV/chemical discoloration & brittleness',
+                    'Free of excessive paint, grease, oil, or concrete buildup hiding damage',
+                    'Shoulder, chest, leg, and sub-pelvic straps intact and properly routed'
+                ]
+            },
+            {
+                id: 'harness-sec-stitching',
+                title: '3. Stitching',
+                items: [
+                    'All load-bearing stitch patterns intact (no missing, pulled, cut, or frayed stitches)',
+                    'Stitching at D-ring, buckle, and adjustment terminations undamaged'
+                ]
+            },
+            {
+                id: 'harness-sec-hardware',
+                title: '4. Hardware (D-Rings, Buckles & Keepers)',
+                items: [
+                    'Dorsal D-ring (and side/front D-rings if equipped) free of cracks, bends, or sharp edges',
+                    'Buckles (quick-connect, tongue, pass-through) engage, lock, and release smoothly',
+                    'Grommets, friction adjusters, and strap keepers intact without excessive corrosion'
+                ]
+            },
+            {
+                id: 'harness-sec-connector',
+                title: '5. Connecting Device — Lanyard / SRL (If Applicable)',
+                items: [
+                    'Snap hooks / carabiners: double-locking gates close and lock automatically without sticking',
+                    'Lanyard webbing, rope, or cable free of cuts, kinks, bird-caging, or heat/chemical damage',
+                    'Energy absorber pack intact (cover undamaged, tear-webbing not deployed)',
+                    'SRL / Retractable: housing undamaged, lifeline retracts smoothly, brake locks on sharp tug'
+                ]
+            }
+        ];
+
+        function buildRadioChecklist(containerId, sections, prefix, checkFnName, markOkFnName) {
+            const container = document.getElementById(containerId);
             container.innerHTML = '';
-            MEWP_SECTIONS.forEach((sec, sIdx) => {
+            sections.forEach((sec, sIdx) => {
                 let itemsHtml = '';
                 sec.items.forEach((item, iIdx) => {
-                    const name = `mewp_q_${sIdx}_${iIdx}`;
+                    const name = `${prefix}_q_${sIdx}_${iIdx}`;
                     itemsHtml += `
                         <div class="py-3 border-b border-gray-100 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <span class="text-sm text-gray-800">${item}</span>
                             <div class="flex space-x-3 shrink-0 text-xs font-bold">
                                 <label class="flex items-center space-x-1 text-green-700 cursor-pointer">
-                                    <input type="radio" name="${name}" value="OK" onchange="checkMewpDefects()"><span>OK</span>
+                                    <input type="radio" name="${name}" value="OK" onchange="${checkFnName}()"><span>OK</span>
                                 </label>
                                 <label class="flex items-center space-x-1 text-red-600 cursor-pointer">
-                                    <input type="radio" name="${name}" value="DEFECT" onchange="checkMewpDefects()"><span>DEFECT</span>
+                                    <input type="radio" name="${name}" value="DEFECT" onchange="${checkFnName}()"><span>DEFECT</span>
                                 </label>
                                 <label class="flex items-center space-x-1 text-gray-500 cursor-pointer">
-                                    <input type="radio" name="${name}" value="N/A" onchange="checkMewpDefects()"><span>N/A</span>
+                                    <input type="radio" name="${name}" value="N/A" onchange="${checkFnName}()"><span>N/A</span>
                                 </label>
                             </div>
                         </div>
@@ -804,7 +971,7 @@
                         </div>
                         <div id="${sec.id}" class="accordion-content px-4 bg-white">
                             <div class="pt-3 pb-1 flex justify-end">
-                                <button type="button" onclick="markMewpSectionOk(${sIdx})" class="text-xs bg-green-100 text-green-800 font-bold px-3 py-1 rounded hover:bg-green-200">
+                                <button type="button" onclick="${markOkFnName}(${sIdx})" class="text-xs bg-green-100 text-green-800 font-bold px-3 py-1 rounded hover:bg-green-200">
                                     ✓ Mark Section OK
                                 </button>
                             </div>
@@ -817,10 +984,9 @@
         }
 
         window.markMewpSectionOk = function(sIdx) {
-            const sec = MEWP_SECTIONS[sIdx];
-            sec.items.forEach((_, iIdx) => {
-                const okRadio = document.querySelector(`input[name="mewp_q_${sIdx}_${iIdx}"][value="OK"]`);
-                if (okRadio) okRadio.checked = true;
+            MEWP_SECTIONS[sIdx].items.forEach((_, iIdx) => {
+                const r = document.querySelector(`input[name="mewp_q_${sIdx}_${iIdx}"][value="OK"]`);
+                if (r) r.checked = true;
             });
             checkMewpDefects();
         }
@@ -828,12 +994,21 @@
         window.checkMewpDefects = function() {
             const anyDefect = document.querySelector('#mewp-checklist-container input[value="DEFECT"]:checked');
             const notSafe = document.querySelector('input[name="mewp_safe"][value="No"]:checked');
-            const alertBox = document.getElementById('mewp-defect-alert');
-            if (anyDefect || notSafe) {
-                alertBox.classList.remove('hidden');
-            } else {
-                alertBox.classList.add('hidden');
-            }
+            document.getElementById('mewp-defect-alert').classList.toggle('hidden', !(anyDefect || notSafe));
+        }
+
+        window.markHarnessSectionOk = function(sIdx) {
+            HARNESS_SECTIONS[sIdx].items.forEach((_, iIdx) => {
+                const r = document.querySelector(`input[name="harness_q_${sIdx}_${iIdx}"][value="OK"]`);
+                if (r) r.checked = true;
+            });
+            checkHarnessDefects();
+        }
+
+        window.checkHarnessDefects = function() {
+            const anyDefect = document.querySelector('#harness-checklist-container input[value="DEFECT"]:checked');
+            const failed = document.querySelector('input[name="harness_safe"][value="Fail"]:checked');
+            document.getElementById('harness-defect-alert').classList.toggle('hidden', !(anyDefect || failed));
         }
 
         // --- Offline Status Banner ---
@@ -893,27 +1068,20 @@
         });
 
         document.getElementById('btn-signin').addEventListener('click', async () => {
-            try {
-                errorDiv.classList.add('hidden');
-                await signInWithEmailAndPassword(auth, emailInput.value, passInput.value);
-            } catch (error) { showError(error.message); }
+            try { errorDiv.classList.add('hidden'); await signInWithEmailAndPassword(auth, emailInput.value, passInput.value); }
+            catch (error) { showError(error.message); }
         });
 
         document.getElementById('btn-signup').addEventListener('click', async () => {
-            try {
-                errorDiv.classList.add('hidden');
-                await createUserWithEmailAndPassword(auth, emailInput.value, passInput.value);
-            } catch (error) { showError(error.message); }
+            try { errorDiv.classList.add('hidden'); await createUserWithEmailAndPassword(auth, emailInput.value, passInput.value); }
+            catch (error) { showError(error.message); }
         });
 
         document.getElementById('btn-reset').addEventListener('click', async () => {
             const email = emailInput.value;
             if (!email) { showError("Please enter your email address to reset password."); return; }
-            try {
-                await sendPasswordResetEmail(auth, email);
-                showToast("Password reset email sent!");
-                errorDiv.classList.add('hidden');
-            } catch (error) { showError(error.message); }
+            try { await sendPasswordResetEmail(auth, email); showToast("Password reset email sent!"); errorDiv.classList.add('hidden'); }
+            catch (error) { showError(error.message); }
         });
 
         const btnSignoutSide = document.getElementById('btn-signout-sidebar');
@@ -945,7 +1113,9 @@
             updateClock();
             setInterval(updateClock, 1000);
 
-            buildMewpChecklist();
+            buildRadioChecklist('mewp-checklist-container', MEWP_SECTIONS, 'mewp', 'checkMewpDefects', 'markMewpSectionOk');
+            buildRadioChecklist('harness-checklist-container', HARNESS_SECTIONS, 'harness', 'checkHarnessDefects', 'markHarnessSectionOk');
+
             addRiskRow();
             addOtherHazardField();
             addPPEField();
@@ -968,19 +1138,12 @@
             pads[canvasId].canvas = canvas;
         }
 
-        window.toggleSection = function(id) {
-            document.getElementById(id).classList.toggle('active');
-        }
-
-        window.clearPad = function(canvasId) {
-            if (pads[canvasId]) pads[canvasId].clear();
-        }
-
+        window.toggleSection = function(id) { document.getElementById(id).classList.toggle('active'); }
+        window.clearPad = function(canvasId) { if (pads[canvasId]) pads[canvasId].clear(); }
         window.removeWorkerSig = function(rowId, canvasId) {
             document.getElementById(rowId).remove();
             if (pads[canvasId]) delete pads[canvasId];
         }
-
         window.submitSignature = function(displayId) {
             const el = document.getElementById(displayId);
             el.innerText = new Date().toLocaleString();
@@ -1016,74 +1179,31 @@
         window.addOtherHazardField = function() {
             const container = document.getElementById('other-hazards-list');
             const id = 'other-' + Date.now();
-            const html = `
-                <div id="${id}" class="flex items-center space-x-2 other-hazard-row">
-                    <input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 custom-hazard-cb">
-                    <input type="text" placeholder="Enter hazard description..." class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input">
-                    <button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button>
-                </div>
-            `;
-            container.insertAdjacentHTML('beforeend', html);
+            container.insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-hazard-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-hazard-cb"><input type="text" placeholder="Enter hazard description..." class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
         }
 
         window.addPPEField = function() {
             const container = document.getElementById('other-ppe-list');
             const id = 'ppe-' + Date.now();
-            const html = `
-                <div id="${id}" class="flex items-center space-x-2 other-ppe-row">
-                    <input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 custom-ppe-cb">
-                    <input type="text" placeholder="Enter additional PPE..." class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input">
-                    <button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button>
-                </div>
-            `;
-            container.insertAdjacentHTML('beforeend', html);
+            container.insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-ppe-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-ppe-cb"><input type="text" placeholder="Enter additional PPE..." class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
         }
 
         window.addRiskRow = function() {
             const container = document.getElementById('risk-rows-container');
             const rowId = 'risk-row-' + Date.now() + Math.floor(Math.random() * 1000);
-            const html = `
+            container.insertAdjacentHTML('beforeend', `
                 <div id="${rowId}" class="bg-gray-50 p-3 rounded border border-gray-200 relative risk-row">
                     <button onclick="removeRow('${rowId}')" class="absolute top-2 right-2 text-red-500 font-bold">×</button>
-                    <div class="mb-2">
-                        <label class="text-xs font-bold text-gray-500 uppercase">Task</label>
-                        <input type="text" class="w-full p-2 border rounded bg-white task-input" placeholder="e.g., Climbing ladder">
-                    </div>
-                    <div class="mb-2">
-                        <label class="text-xs font-bold text-gray-500 uppercase">Hazard</label>
-                        <input type="text" class="w-full p-2 border rounded bg-white hazard-input" placeholder="e.g., Falling">
-                    </div>
+                    <div class="mb-2"><label class="text-xs font-bold text-gray-500 uppercase">Task</label><input type="text" class="w-full p-2 border rounded bg-white task-input" placeholder="e.g., Climbing ladder"></div>
+                    <div class="mb-2"><label class="text-xs font-bold text-gray-500 uppercase">Hazard</label><input type="text" class="w-full p-2 border rounded bg-white hazard-input" placeholder="e.g., Falling"></div>
                     <div class="grid grid-cols-3 gap-2 mb-2">
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase">Severity</label>
-                            <select class="w-full p-2 border rounded bg-white sev-select" onchange="calcRisk('${rowId}')">
-                                <option value="0">-</option>
-                                <option value="1">Low Severity (1)</option>
-                                <option value="2">Medium Severity (2)</option>
-                                <option value="3">High Severity (3)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase">Probability</label>
-                            <select class="w-full p-2 border rounded bg-white prob-select" onchange="calcRisk('${rowId}')">
-                                <option value="0">-</option>
-                                <option value="1">Low Probability (1)</option>
-                                <option value="2">Medium Probability (2)</option>
-                                <option value="3">High Probability (3)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase">Rank</label>
-                            <input type="text" class="w-full p-2 border rounded bg-gray-200 text-center font-bold rank-output" readonly>
-                        </div>
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Severity</label><select class="w-full p-2 border rounded bg-white sev-select" onchange="calcRisk('${rowId}')"><option value="0">-</option><option value="1">Low (1)</option><option value="2">Med (2)</option><option value="3">High (3)</option></select></div>
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Probability</label><select class="w-full p-2 border rounded bg-white prob-select" onchange="calcRisk('${rowId}')"><option value="0">-</option><option value="1">Low (1)</option><option value="2">Med (2)</option><option value="3">High (3)</option></select></div>
+                        <div><label class="text-xs font-bold text-gray-500 uppercase">Rank</label><input type="text" class="w-full p-2 border rounded bg-gray-200 text-center font-bold rank-output" readonly></div>
                     </div>
-                    <div>
-                        <label class="text-xs font-bold text-gray-500 uppercase">Control Plan</label>
-                        <input type="text" class="w-full p-2 border rounded bg-white control-input" placeholder="e.g., Tie off ladder">
-                    </div>
+                    <div><label class="text-xs font-bold text-gray-500 uppercase">Control Plan</label><input type="text" class="w-full p-2 border rounded bg-white control-input" placeholder="e.g., Tie off ladder"></div>
                 </div>
-            `;
-            container.insertAdjacentHTML('beforeend', html);
+            `);
         }
 
         window.removeRow = function(id) { document.getElementById(id).remove(); }
@@ -1101,9 +1221,7 @@
                 if (score >= 6) out.classList.add('text-red-600');
                 else if (score <= 2) out.classList.add('text-green-600');
                 else out.classList.add('text-yellow-600');
-            } else {
-                out.value = "";
-            }
+            } else { out.value = ""; }
         }
 
         // --- Sidebar & View Routing ---
@@ -1116,40 +1234,37 @@
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
 
-            const flha = document.getElementById('view-flha');
-            const mewp = document.getElementById('view-mewp');
-            const profile = document.getElementById('view-profile');
-            const history = document.getElementById('view-history');
+            const views = ['view-flha', 'view-mewp', 'view-harness', 'view-profile', 'view-history'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+
             const hTitle = document.getElementById('header-title');
             const hSub = document.getElementById('header-subtitle');
 
-            flha.classList.add('hidden');
-            mewp.classList.add('hidden');
-            profile.classList.add('hidden');
-            history.classList.add('hidden');
-
             if (viewName === 'flha' || viewName === 'flha_new') {
-                flha.classList.remove('hidden');
+                document.getElementById('view-flha').classList.remove('hidden');
                 hTitle.innerText = 'Digital FLHA';
                 hSub.innerText = 'Field Level Hazard Assessment';
                 if (viewName === 'flha_new') resetForm();
             } else if (viewName === 'mewp' || viewName === 'mewp_new') {
-                mewp.classList.remove('hidden');
+                document.getElementById('view-mewp').classList.remove('hidden');
                 hTitle.innerText = 'MEWP Inspection';
                 hSub.innerText = 'Mobile Elevating Work Platform (AB)';
-                setTimeout(() => {
-                    initPad('sig-mewp-operator');
-                    initPad('sig-mewp-supervisor');
-                }, 50);
+                setTimeout(() => { initPad('sig-mewp-operator'); initPad('sig-mewp-supervisor'); }, 50);
                 if (viewName === 'mewp_new') resetMewpForm();
+            } else if (viewName === 'harness' || viewName === 'harness_new') {
+                document.getElementById('view-harness').classList.remove('hidden');
+                hTitle.innerText = 'Harness Inspection';
+                hSub.innerText = 'Full Body Harness & Lanyard/SRL (AB)';
+                setTimeout(() => { initPad('sig-harness-inspector'); initPad('sig-harness-supervisor'); }, 50);
+                if (viewName === 'harness_new') resetHarnessForm();
             } else if (viewName === 'profile') {
-                profile.classList.remove('hidden');
+                document.getElementById('view-profile').classList.remove('hidden');
                 hTitle.innerText = 'Company Profile';
                 hSub.innerText = 'Default Site & Company Info';
             } else if (viewName === 'history') {
-                history.classList.remove('hidden');
+                document.getElementById('view-history').classList.remove('hidden');
                 hTitle.innerText = 'Saved Forms';
-                hSub.innerText = 'FLHA & MEWP History';
+                hSub.innerText = 'FLHA, MEWP & Harness History';
                 loadHistory();
             }
         }
@@ -1187,14 +1302,26 @@
             document.getElementById('mewp-defect-alert').classList.add('hidden');
             document.querySelectorAll('#view-mewp input[type="text"], #view-mewp textarea, #view-mewp select').forEach(el => el.value = '');
             document.querySelectorAll('#view-mewp input[type="radio"]').forEach(el => el.checked = false);
-
             const profComp = document.getElementById('profile-company').value;
             if (profComp) document.getElementById('mewp-company').value = profComp;
-
             if (pads['sig-mewp-operator']) pads['sig-mewp-operator'].clear();
             if (pads['sig-mewp-supervisor']) pads['sig-mewp-supervisor'].clear();
             document.getElementById('ts-mewp-operator').innerText = '';
             document.getElementById('ts-mewp-supervisor').innerText = '';
+        }
+
+        function resetHarnessForm() {
+            document.getElementById('harness-doc-id').value = '';
+            document.getElementById('harness-status-bar').classList.add('hidden');
+            document.getElementById('harness-defect-alert').classList.add('hidden');
+            document.querySelectorAll('#view-harness input[type="text"], #view-harness textarea, #view-harness select').forEach(el => el.value = '');
+            document.querySelectorAll('#view-harness input[type="radio"]').forEach(el => el.checked = false);
+            const profComp = document.getElementById('profile-company').value;
+            if (profComp) document.getElementById('harness-company').value = profComp;
+            if (pads['sig-harness-inspector']) pads['sig-harness-inspector'].clear();
+            if (pads['sig-harness-supervisor']) pads['sig-harness-supervisor'].clear();
+            document.getElementById('ts-harness-inspector').innerText = '';
+            document.getElementById('ts-harness-supervisor').innerText = '';
         }
 
         window.saveProfile = function() {
@@ -1203,6 +1330,7 @@
             if (compName) {
                 document.getElementById('company-name').value = compName;
                 document.getElementById('mewp-company').value = compName;
+                document.getElementById('harness-company').value = compName;
             }
             if (address) document.getElementById('site-address').value = address;
             showToast("Company Profile Saved!");
@@ -1240,15 +1368,9 @@
                 }
             };
 
-            document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => {
-                if (cb.value) data.hazards.push(cb.value);
-            });
-            document.querySelectorAll('.custom-hazard-input').forEach(el => {
-                if (el.value) data.hazards.push("Other: " + el.value);
-            });
-            document.querySelectorAll('.custom-ppe-input').forEach(el => {
-                if (el.value) data.hazards.push("PPE: " + el.value);
-            });
+            document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => { if (cb.value) data.hazards.push(cb.value); });
+            document.querySelectorAll('.custom-hazard-input').forEach(el => { if (el.value) data.hazards.push("Other: " + el.value); });
+            document.querySelectorAll('.custom-ppe-input').forEach(el => { if (el.value) data.hazards.push("PPE: " + el.value); });
 
             document.querySelectorAll('#risk-rows-container > div').forEach(row => {
                 data.risks.push({
@@ -1268,14 +1390,12 @@
                     sig: pads[canvas.id] ? pads[canvas.id].toDataURL() : ''
                 });
             });
-
             return data;
         }
 
         function loadFormDataObj(data) {
             document.getElementById('view-flha').classList.remove('hidden');
             resetForm();
-
             document.getElementById('company-name').value = data.details.company || '';
             document.getElementById('project-name').value = data.details.project || '';
             document.getElementById('project-number').value = data.details.projNum || '';
@@ -1289,15 +1409,11 @@
             if (data.hazards) {
                 data.hazards.forEach(val => {
                     if (val.startsWith('Other: ')) {
-                        const container = document.getElementById('other-hazards-list');
                         const id = 'other-' + Math.random().toString(36).substr(2, 9);
-                        const cleanVal = val.replace('Other: ', '');
-                        container.insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-hazard-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-hazard-cb"><input type="text" value="${cleanVal}" class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
+                        document.getElementById('other-hazards-list').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-hazard-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-hazard-cb"><input type="text" value="${val.replace('Other: ', '')}" class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
                     } else if (val.startsWith('PPE: ')) {
-                        const container = document.getElementById('other-ppe-list');
                         const id = 'ppe-' + Math.random().toString(36).substr(2, 9);
-                        const cleanVal = val.replace('PPE: ', '');
-                        container.insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-ppe-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-ppe-cb"><input type="text" value="${cleanVal}" class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
+                        document.getElementById('other-ppe-list').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-ppe-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-ppe-cb"><input type="text" value="${val.replace('PPE: ', '')}" class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
                     } else {
                         const cb = document.querySelector(`#view-flha input[value="${val}"]`);
                         if (cb) cb.checked = true;
@@ -1323,10 +1439,7 @@
             if (data.signatures?.supervisor) {
                 document.getElementById('supervisor-name-sig').value = data.signatures.supervisor.name;
                 document.getElementById('ts-supervisor').innerText = data.signatures.supervisor.ts;
-                if (data.signatures.supervisor.sig) {
-                    initPad('sig-supervisor');
-                    pads['sig-supervisor'].fromDataURL(data.signatures.supervisor.sig);
-                }
+                if (data.signatures.supervisor.sig) { initPad('sig-supervisor'); pads['sig-supervisor'].fromDataURL(data.signatures.supervisor.sig); }
             }
 
             if (data.signatures?.workers && data.signatures.workers.length > 0) {
@@ -1345,52 +1458,46 @@
             }
         }
 
-        async function writeFlhaDoc(status, btnEl, originalText) {
-            const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'flhas');
-            const existingId = document.getElementById('doc-id').value;
+        async function writeFirestoreDoc(colName, docIdElId, formType, status, dataObj, btnEl, originalText) {
+            const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, colName);
+            const existingId = document.getElementById(docIdElId).value;
             const docRef = existingId ? doc(colRef, existingId) : doc(colRef);
 
-            const saveData = {
-                uid: currentUser.uid,
-                formType: 'FLHA',
-                status,
-                updatedAt: new Date(),
-                data: getFormDataObj()
-            };
+            const saveData = { uid: currentUser.uid, formType, status, updatedAt: new Date(), data: dataObj };
             if (!existingId) saveData.createdAt = new Date();
-            document.getElementById('doc-id').value = docRef.id;
+            document.getElementById(docIdElId).value = docRef.id;
 
             if (!navigator.onLine) {
                 setDoc(docRef, saveData, { merge: true }).catch(console.error);
-                showToast(status === 'completed' ? "Submitted offline! Will sync when back online." : "Draft saved offline! Will sync when back online.");
+                showToast(status === 'completed' ? `${formType} submitted offline! Will sync when online.` : `${formType} draft saved offline!`);
                 if (btnEl) btnEl.innerText = originalText;
                 return true;
             }
             await setDoc(docRef, saveData, { merge: true });
-            showToast(status === 'completed' ? "Document Submitted Successfully!" : "Draft saved successfully!");
+            showToast(status === 'completed' ? `${formType} Submitted Successfully!` : `${formType} Draft saved!`);
             return true;
         }
 
         window.saveDraft = async function(btnEl) {
-            const originalText = btnEl ? btnEl.innerText : "Save Draft";
+            const orig = btnEl ? btnEl.innerText : "Save Draft";
             if (!currentUser) { showToast("Please login to save.", true); return; }
             if (btnEl) btnEl.innerText = "Saving...";
-            try { await writeFlhaDoc('draft', btnEl, originalText); }
+            try { await writeFirestoreDoc('flhas', 'doc-id', 'FLHA', 'draft', getFormDataObj(), btnEl, orig); }
             catch (e) { console.error(e); showToast("Error saving: " + e.message, true); }
-            finally { if (btnEl) btnEl.innerText = originalText; }
+            finally { if (btnEl) btnEl.innerText = orig; }
         }
 
         window.submitForm = async function(btnEl) {
-            const originalText = btnEl ? btnEl.innerText : "Submit Document";
+            const orig = btnEl ? btnEl.innerText : "Submit Document";
             if (!currentUser) { showToast("Please login to submit.", true); return; }
             if (!document.getElementById('project-name').value) { showToast("Please enter a Project Name.", true); return; }
             if (confirm("Are you sure you want to submit? This will mark the document as completed.")) {
                 if (btnEl) btnEl.innerText = "Submitting...";
                 try {
-                    await writeFlhaDoc('completed', btnEl, originalText);
+                    await writeFirestoreDoc('flhas', 'doc-id', 'FLHA', 'completed', getFormDataObj(), btnEl, orig);
                     setTimeout(() => switchView('history'), 1200);
                 } catch (e) { console.error(e); showToast("Error submitting: " + e.message, true); }
-                finally { if (btnEl) btnEl.innerText = originalText; }
+                finally { if (btnEl) btnEl.innerText = orig; }
             }
         }
 
@@ -1403,7 +1510,6 @@
                     checks[key] = document.querySelector(`input[name="${key}"]:checked`)?.value || 'Not Checked';
                 });
             });
-
             return {
                 details: {
                     company: document.getElementById('mewp-company').value,
@@ -1421,15 +1527,8 @@
                 safeToOperate: document.querySelector('input[name="mewp_safe"]:checked')?.value || null,
                 comments: document.getElementById('mewp-comments').value,
                 signatures: {
-                    operator: {
-                        ts: document.getElementById('ts-mewp-operator').innerText,
-                        sig: pads['sig-mewp-operator'] ? pads['sig-mewp-operator'].toDataURL() : ''
-                    },
-                    supervisor: {
-                        name: document.getElementById('mewp-supervisor-name').value,
-                        ts: document.getElementById('ts-mewp-supervisor').innerText,
-                        sig: pads['sig-mewp-supervisor'] ? pads['sig-mewp-supervisor'].toDataURL() : ''
-                    }
+                    operator: { ts: document.getElementById('ts-mewp-operator').innerText, sig: pads['sig-mewp-operator'] ? pads['sig-mewp-operator'].toDataURL() : '' },
+                    supervisor: { name: document.getElementById('mewp-supervisor-name').value, ts: document.getElementById('ts-mewp-supervisor').innerText, sig: pads['sig-mewp-supervisor'] ? pads['sig-mewp-supervisor'].toDataURL() : '' }
                 }
             };
         }
@@ -1446,27 +1545,14 @@
             document.getElementById('mewp-make-model').value = d.makeModel || '';
             document.getElementById('mewp-serial').value = d.serial || '';
             document.getElementById('mewp-hours').value = d.hours || '';
-
-            if (d.annualCurrent) {
-                const r = document.querySelector(`input[name="mewp_annual"][value="${d.annualCurrent}"]`);
-                if (r) r.checked = true;
-            }
-            if (data.checks) {
-                Object.entries(data.checks).forEach(([key, val]) => {
-                    const r = document.querySelector(`input[name="${key}"][value="${val}"]`);
-                    if (r) r.checked = true;
-                });
-            }
-            if (data.safeToOperate) {
-                const r = document.querySelector(`input[name="mewp_safe"][value="${data.safeToOperate}"]`);
-                if (r) r.checked = true;
-            }
+            if (d.annualCurrent) { const r = document.querySelector(`input[name="mewp_annual"][value="${d.annualCurrent}"]`); if (r) r.checked = true; }
+            if (data.checks) { Object.entries(data.checks).forEach(([k, v]) => { const r = document.querySelector(`input[name="${k}"][value="${v}"]`); if (r) r.checked = true; }); }
+            if (data.safeToOperate) { const r = document.querySelector(`input[name="mewp_safe"][value="${data.safeToOperate}"]`); if (r) r.checked = true; }
             document.getElementById('mewp-comments').value = data.comments || '';
             checkMewpDefects();
 
             setTimeout(() => {
-                initPad('sig-mewp-operator');
-                initPad('sig-mewp-supervisor');
+                initPad('sig-mewp-operator'); initPad('sig-mewp-supervisor');
                 if (data.signatures?.operator) {
                     document.getElementById('ts-mewp-operator').innerText = data.signatures.operator.ts || '';
                     if (data.signatures.operator.sig) pads['sig-mewp-operator'].fromDataURL(data.signatures.operator.sig);
@@ -1479,56 +1565,117 @@
             }, 100);
         }
 
-        async function writeMewpDoc(status, btnEl, originalText) {
-            const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'mewps');
-            const existingId = document.getElementById('mewp-doc-id').value;
-            const docRef = existingId ? doc(colRef, existingId) : doc(colRef);
-
-            const saveData = {
-                uid: currentUser.uid,
-                formType: 'MEWP',
-                status,
-                updatedAt: new Date(),
-                data: getMewpDataObj()
-            };
-            if (!existingId) saveData.createdAt = new Date();
-            document.getElementById('mewp-doc-id').value = docRef.id;
-
-            if (!navigator.onLine) {
-                setDoc(docRef, saveData, { merge: true }).catch(console.error);
-                showToast(status === 'completed' ? "MEWP Inspection submitted offline! Will sync when online." : "MEWP Draft saved offline!");
-                if (btnEl) btnEl.innerText = originalText;
-                return true;
-            }
-            await setDoc(docRef, saveData, { merge: true });
-            showToast(status === 'completed' ? "MEWP Inspection Submitted!" : "MEWP Draft saved!");
-            return true;
-        }
-
         window.saveMewpDraft = async function(btnEl) {
-            const originalText = btnEl ? btnEl.innerText : "Save Draft";
+            const orig = btnEl ? btnEl.innerText : "Save Draft";
             if (!currentUser) { showToast("Please login to save.", true); return; }
             if (btnEl) btnEl.innerText = "Saving...";
-            try { await writeMewpDoc('draft', btnEl, originalText); }
+            try { await writeFirestoreDoc('mewps', 'mewp-doc-id', 'MEWP', 'draft', getMewpDataObj(), btnEl, orig); }
             catch (e) { console.error(e); showToast("Error saving: " + e.message, true); }
-            finally { if (btnEl) btnEl.innerText = originalText; }
+            finally { if (btnEl) btnEl.innerText = orig; }
         }
 
         window.submitMewpForm = async function(btnEl) {
-            const originalText = btnEl ? btnEl.innerText : "Submit Inspection";
+            const orig = btnEl ? btnEl.innerText : "Submit Inspection";
             if (!currentUser) { showToast("Please login to submit.", true); return; }
             if (!document.getElementById('mewp-project').value) { showToast("Please enter a Project / Site Name.", true); return; }
             if (confirm("Submit this MEWP Pre-Use Inspection?")) {
                 if (btnEl) btnEl.innerText = "Submitting...";
                 try {
-                    await writeMewpDoc('completed', btnEl, originalText);
+                    await writeFirestoreDoc('mewps', 'mewp-doc-id', 'MEWP', 'completed', getMewpDataObj(), btnEl, orig);
                     setTimeout(() => switchView('history'), 1200);
                 } catch (e) { console.error(e); showToast("Error submitting: " + e.message, true); }
-                finally { if (btnEl) btnEl.innerText = originalText; }
+                finally { if (btnEl) btnEl.innerText = orig; }
             }
         }
 
-        // --- UNIFIED HISTORY (FLHA + MEWP) ---
+        // --- HARNESS PERSISTENCE ---
+        function getHarnessDataObj() {
+            const checks = {};
+            HARNESS_SECTIONS.forEach((sec, sIdx) => {
+                sec.items.forEach((_, iIdx) => {
+                    const key = `harness_q_${sIdx}_${iIdx}`;
+                    checks[key] = document.querySelector(`input[name="${key}"]:checked`)?.value || 'Not Checked';
+                });
+            });
+            return {
+                details: {
+                    company: document.getElementById('harness-company').value,
+                    project: document.getElementById('harness-project').value,
+                    inspector: document.getElementById('harness-inspector').value,
+                    type: document.getElementById('harness-type').value,
+                    manufacturer: document.getElementById('harness-manufacturer').value,
+                    model: document.getElementById('harness-model').value,
+                    serial: document.getElementById('harness-serial').value,
+                    mfgDate: document.getElementById('harness-mfg-date').value,
+                    firstUse: document.getElementById('harness-first-use').value,
+                    lanyardSerial: document.getElementById('harness-lanyard-serial').value
+                },
+                checks,
+                disposition: document.querySelector('input[name="harness_safe"]:checked')?.value || null,
+                comments: document.getElementById('harness-comments').value,
+                signatures: {
+                    inspector: { ts: document.getElementById('ts-harness-inspector').innerText, sig: pads['sig-harness-inspector'] ? pads['sig-harness-inspector'].toDataURL() : '' },
+                    supervisor: { name: document.getElementById('harness-supervisor-name').value, ts: document.getElementById('ts-harness-supervisor').innerText, sig: pads['sig-harness-supervisor'] ? pads['sig-harness-supervisor'].toDataURL() : '' }
+                }
+            };
+        }
+
+        function loadHarnessDataObj(data) {
+            resetHarnessForm();
+            const d = data.details || {};
+            document.getElementById('harness-company').value = d.company || '';
+            document.getElementById('harness-project').value = d.project || '';
+            document.getElementById('harness-inspector').value = d.inspector || '';
+            document.getElementById('harness-type').value = d.type || '';
+            document.getElementById('harness-manufacturer').value = d.manufacturer || '';
+            document.getElementById('harness-model').value = d.model || '';
+            document.getElementById('harness-serial').value = d.serial || '';
+            document.getElementById('harness-mfg-date').value = d.mfgDate || '';
+            document.getElementById('harness-first-use').value = d.firstUse || '';
+            document.getElementById('harness-lanyard-serial').value = d.lanyardSerial || '';
+            if (data.checks) { Object.entries(data.checks).forEach(([k, v]) => { const r = document.querySelector(`input[name="${k}"][value="${v}"]`); if (r) r.checked = true; }); }
+            if (data.disposition) { const r = document.querySelector(`input[name="harness_safe"][value="${data.disposition}"]`); if (r) r.checked = true; }
+            document.getElementById('harness-comments').value = data.comments || '';
+            checkHarnessDefects();
+
+            setTimeout(() => {
+                initPad('sig-harness-inspector'); initPad('sig-harness-supervisor');
+                if (data.signatures?.inspector) {
+                    document.getElementById('ts-harness-inspector').innerText = data.signatures.inspector.ts || '';
+                    if (data.signatures.inspector.sig) pads['sig-harness-inspector'].fromDataURL(data.signatures.inspector.sig);
+                }
+                if (data.signatures?.supervisor) {
+                    document.getElementById('harness-supervisor-name').value = data.signatures.supervisor.name || '';
+                    document.getElementById('ts-harness-supervisor').innerText = data.signatures.supervisor.ts || '';
+                    if (data.signatures.supervisor.sig) pads['sig-harness-supervisor'].fromDataURL(data.signatures.supervisor.sig);
+                }
+            }, 100);
+        }
+
+        window.saveHarnessDraft = async function(btnEl) {
+            const orig = btnEl ? btnEl.innerText : "Save Draft";
+            if (!currentUser) { showToast("Please login to save.", true); return; }
+            if (btnEl) btnEl.innerText = "Saving...";
+            try { await writeFirestoreDoc('harnesses', 'harness-doc-id', 'HARNESS', 'draft', getHarnessDataObj(), btnEl, orig); }
+            catch (e) { console.error(e); showToast("Error saving: " + e.message, true); }
+            finally { if (btnEl) btnEl.innerText = orig; }
+        }
+
+        window.submitHarnessForm = async function(btnEl) {
+            const orig = btnEl ? btnEl.innerText : "Submit Inspection";
+            if (!currentUser) { showToast("Please login to submit.", true); return; }
+            if (!document.getElementById('harness-project').value) { showToast("Please enter a Project / Site Name.", true); return; }
+            if (confirm("Submit this Harness Pre-Use Inspection?")) {
+                if (btnEl) btnEl.innerText = "Submitting...";
+                try {
+                    await writeFirestoreDoc('harnesses', 'harness-doc-id', 'HARNESS', 'completed', getHarnessDataObj(), btnEl, orig);
+                    setTimeout(() => switchView('history'), 1200);
+                } catch (e) { console.error(e); showToast("Error submitting: " + e.message, true); }
+                finally { if (btnEl) btnEl.innerText = orig; }
+            }
+        }
+
+        // --- UNIFIED HISTORY (FLHA + MEWP + HARNESS) ---
         async function loadHistory() {
             if (!currentUser) return;
             const listEl = document.getElementById('history-list');
@@ -1539,13 +1686,15 @@
             try {
                 const flhaQ = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'flhas'), orderBy("updatedAt", "desc"));
                 const mewpQ = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'mewps'), orderBy("updatedAt", "desc"));
+                const harnessQ = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'harnesses'), orderBy("updatedAt", "desc"));
 
-                const [flhaSnap, mewpSnap] = await Promise.all([getDocs(flhaQ), getDocs(mewpQ)]);
+                const [flhaSnap, mewpSnap, harnessSnap] = await Promise.all([getDocs(flhaQ), getDocs(mewpQ), getDocs(harnessQ)]);
                 loading.classList.add('hidden');
 
                 const allDocs = [];
                 flhaSnap.forEach(s => allDocs.push({ id: s.id, type: 'FLHA', ...s.data() }));
                 mewpSnap.forEach(s => allDocs.push({ id: s.id, type: 'MEWP', ...s.data() }));
+                harnessSnap.forEach(s => allDocs.push({ id: s.id, type: 'HARNESS', ...s.data() }));
 
                 allDocs.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
 
@@ -1556,11 +1705,14 @@
 
                 allDocs.forEach((d) => {
                     const statusColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
-                    const typeColor = d.type === 'MEWP' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800';
+                    const typeColor = d.type === 'MEWP' ? 'bg-purple-100 text-purple-800'
+                        : d.type === 'HARNESS' ? 'bg-orange-100 text-orange-800'
+                        : 'bg-blue-100 text-blue-800';
                     const dateStr = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
-                    const title = d.type === 'MEWP'
-                        ? `${d.data?.details?.project || 'Untitled Site'} — ${d.data?.details?.type || 'MEWP'}`
-                        : (d.data?.details?.project || 'Untitled Project');
+
+                    let title = d.data?.details?.project || 'Untitled Project';
+                    if (d.type === 'MEWP') title = `${d.data?.details?.project || 'Untitled Site'} — ${d.data?.details?.type || 'MEWP'}`;
+                    if (d.type === 'HARNESS') title = `${d.data?.details?.project || 'Untitled Site'} — ${d.data?.details?.inspector || 'Harness'}`;
 
                     const item = document.createElement('div');
                     item.className = "bg-gray-50 p-3 rounded border border-gray-200 flex justify-between items-center";
@@ -1587,7 +1739,7 @@
 
         window.loadSavedDoc = async function(type, id) {
             try {
-                const colName = type === 'MEWP' ? 'mewps' : 'flhas';
+                const colName = type === 'MEWP' ? 'mewps' : type === 'HARNESS' ? 'harnesses' : 'flhas';
                 const docSnap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, id));
                 if (!docSnap.exists()) { showToast("Document not found!", true); return; }
 
@@ -1598,9 +1750,15 @@
                     document.getElementById('mewp-doc-id').value = id;
                     const sb = document.getElementById('mewp-status-bar');
                     sb.classList.remove('hidden');
-                    sb.className = data.status === 'completed'
-                        ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold block"
-                        : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold block";
+                    sb.className = data.status === 'completed' ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold block" : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold block";
+                    sb.innerText = data.status === 'completed' ? "Inspection Completed" : "Draft Mode";
+                } else if (type === 'HARNESS') {
+                    switchView('harness');
+                    loadHarnessDataObj(data.data);
+                    document.getElementById('harness-doc-id').value = id;
+                    const sb = document.getElementById('harness-status-bar');
+                    sb.classList.remove('hidden');
+                    sb.className = data.status === 'completed' ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold block" : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold block";
                     sb.innerText = data.status === 'completed' ? "Inspection Completed" : "Draft Mode";
                 } else {
                     switchView('flha');
@@ -1608,28 +1766,18 @@
                     document.getElementById('doc-id').value = id;
                     const sb = document.getElementById('form-status-bar');
                     sb.classList.remove('hidden');
-                    sb.className = data.status === 'completed'
-                        ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block"
-                        : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
-                    sb.innerText = data.status === 'completed'
-                        ? "Document Completed - Read Only Mode (Submit updates to overwrite)"
-                        : "Draft Mode - Unsaved Changes will be lost if you exit";
+                    sb.className = data.status === 'completed' ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block" : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
+                    sb.innerText = data.status === 'completed' ? "Document Completed - Read Only Mode (Submit updates to overwrite)" : "Draft Mode - Unsaved Changes will be lost if you exit";
                 }
-            } catch (e) {
-                console.error(e);
-                showToast("Error loading document: " + e.message, true);
-            }
+            } catch (e) { console.error(e); showToast("Error loading document: " + e.message, true); }
         }
 
         // --- FLHA PDF GENERATION ---
         window.generatePDF = async function() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-
-            doc.setFontSize(18);
-            doc.text("Field Level Hazard Assessment (FLHA)", 14, 20);
-            doc.setFontSize(10);
-            doc.text(`Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 28);
+            doc.setFontSize(18); doc.text("Field Level Hazard Assessment (FLHA)", 14, 20);
+            doc.setFontSize(10); doc.text(`Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 28);
 
             const company = document.getElementById('company-name').value || "N/A";
             const projectName = document.getElementById('project-name').value || "N/A";
@@ -1641,14 +1789,10 @@
             const supervisor = document.getElementById('supervisor-name-field').value || "N/A";
             const description = document.getElementById('description-work').value || "N/A";
 
-            doc.text(`Company: ${company}`, 14, 36);
-            doc.text(`Project: ${projectName} (#${projectNum})`, 100, 36);
-            doc.text(`Site Address: ${siteAddress}`, 14, 42);
-            doc.text(`Task Location: ${taskLocation}`, 100, 42);
-            doc.text(`Emergency #: ${emergencyNum}`, 14, 48);
-            doc.text(`Muster Point: ${muster}`, 100, 48);
+            doc.text(`Company: ${company}`, 14, 36); doc.text(`Project: ${projectName} (#${projectNum})`, 100, 36);
+            doc.text(`Site Address: ${siteAddress}`, 14, 42); doc.text(`Task Location: ${taskLocation}`, 100, 42);
+            doc.text(`Emergency #: ${emergencyNum}`, 14, 48); doc.text(`Muster Point: ${muster}`, 100, 48);
             doc.text(`Supervisor: ${supervisor}`, 14, 54);
-
             doc.text("Description of Work:", 14, 60);
             doc.setFont("helvetica", "italic");
             const descLines = doc.splitTextToSize(description, 180);
@@ -1656,100 +1800,60 @@
             doc.setFont("helvetica", "normal");
 
             let yPos = 65 + (descLines.length * 5) + 5;
-            doc.setFontSize(12);
-            doc.text("Identified Hazards", 14, yPos);
-            yPos += 6;
-            doc.setFontSize(9);
+            doc.setFontSize(12); doc.text("Identified Hazards", 14, yPos); yPos += 6; doc.setFontSize(9);
 
             const checkedHazards = [];
             document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => {
                 if (cb.value && !cb.classList.contains('custom-hazard-cb') && !cb.classList.contains('custom-ppe-cb')) checkedHazards.push(cb.value);
             });
             document.querySelectorAll('#other-hazards-list > div').forEach(row => {
-                const cb = row.querySelector('.custom-hazard-cb');
-                const val = row.querySelector('.custom-hazard-input').value;
-                if (cb.checked && val.trim() !== "") checkedHazards.push("Other: " + val);
+                if (row.querySelector('.custom-hazard-cb').checked && row.querySelector('.custom-hazard-input').value.trim() !== "") checkedHazards.push("Other: " + row.querySelector('.custom-hazard-input').value);
             });
             document.querySelectorAll('#other-ppe-list > div').forEach(row => {
-                const cb = row.querySelector('.custom-ppe-cb');
-                const val = row.querySelector('.custom-ppe-input').value;
-                if (cb.checked && val.trim() !== "") checkedHazards.push("PPE: " + val);
+                if (row.querySelector('.custom-ppe-cb').checked && row.querySelector('.custom-ppe-input').value.trim() !== "") checkedHazards.push("PPE: " + row.querySelector('.custom-ppe-input').value);
             });
 
-            if (checkedHazards.length === 0) {
-                doc.text("No hazards selected.", 14, yPos);
-                yPos += 10;
-            } else {
-                const lines = doc.splitTextToSize(checkedHazards.join(", "), 180);
-                doc.text(lines, 14, yPos);
-                yPos += (lines.length * 5) + 10;
-            }
+            if (checkedHazards.length === 0) { doc.text("No hazards selected.", 14, yPos); yPos += 10; }
+            else { const lines = doc.splitTextToSize(checkedHazards.join(", "), 180); doc.text(lines, 14, yPos); yPos += (lines.length * 5) + 10; }
 
             const toolsStatus = document.querySelector('input[name="tools_inspected"]:checked')?.value || "Not Checked";
             const equipStatus = document.querySelector('input[name="equipment_inspected"]:checked')?.value || "Not Checked";
             const ppeStatus = document.querySelector('input[name="ppe_inspected"]:checked')?.value || "Not Checked";
-
             doc.setFontSize(10);
             doc.text(`Tools inspected prior to use?  [ ${toolsStatus} ]`, 14, yPos); yPos += 5;
             doc.text(`Equipment inspected prior to use?  [ ${equipStatus} ]`, 14, yPos); yPos += 5;
             doc.text(`PPE inspected prior to use?  [ ${ppeStatus} ]`, 14, yPos); yPos += 10;
 
-            doc.setFontSize(12);
-            doc.text("Risk Assessment Matrix", 14, yPos);
-            yPos += 6;
-
+            doc.setFontSize(12); doc.text("Risk Assessment Matrix", 14, yPos); yPos += 6;
             const tableRows = [];
             document.querySelectorAll('#risk-rows-container > div').forEach(row => {
-                const task = row.querySelector('.task-input').value;
-                const haz = row.querySelector('.hazard-input').value;
-                const rank = row.querySelector('.rank-output').value;
-                const control = row.querySelector('.control-input').value;
-                if (task || haz) tableRows.push([task, haz, rank, control]);
+                const t = row.querySelector('.task-input').value, h = row.querySelector('.hazard-input').value, r = row.querySelector('.rank-output').value, c = row.querySelector('.control-input').value;
+                if (t || h) tableRows.push([t, h, r, c]);
             });
-
-            doc.autoTable({
-                startY: yPos,
-                head: [['Task', 'Hazard', 'Risk', 'Control Plan']],
-                body: tableRows,
-                theme: 'grid',
-                styles: { fontSize: 8 },
-                headStyles: { fillColor: [30, 64, 175] }
-            });
+            doc.autoTable({ startY: yPos, head: [['Task', 'Hazard', 'Risk', 'Control Plan']], body: tableRows, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [30, 64, 175] } });
 
             yPos = doc.lastAutoTable.finalY + 15;
             if (yPos > 260) { doc.addPage(); yPos = 20; }
             doc.setFontSize(10);
-            const cleanup = document.querySelector('input[name="cleanup"]:checked')?.value || "N/A";
-            const incidents = document.querySelector('input[name="incidents"]:checked')?.value || "N/A";
-            doc.text(`Job Completion Check: Cleanup Complete? [${cleanup}]   Incidents? [${incidents}]`, 14, yPos);
+            doc.text(`Job Completion Check: Cleanup Complete? [${document.querySelector('input[name="cleanup"]:checked')?.value || "N/A"}]   Incidents? [${document.querySelector('input[name="incidents"]:checked')?.value || "N/A"}]`, 14, yPos);
             yPos += 15;
 
             if (yPos > 200) { doc.addPage(); yPos = 20; }
-            doc.setFontSize(12);
-            doc.text("Signatures", 14, yPos);
-            yPos += 10;
-
-            const supName = document.getElementById('supervisor-name-sig').value || "Supervisor";
-            const supPad = pads['sig-supervisor'];
-            const supTs = document.getElementById('ts-supervisor').innerText || new Date().toLocaleString() + " (Auto)";
-
+            doc.setFontSize(12); doc.text("Signatures", 14, yPos); yPos += 10;
             doc.setFontSize(10);
-            doc.text(`Supervisor: ${supName}`, 14, yPos);
-            doc.text(`Date/Time: ${supTs}`, 100, yPos);
-            if (supPad && !supPad.isEmpty()) doc.addImage(supPad.toDataURL(), 'PNG', 14, yPos + 2, 50, 25);
+            doc.text(`Supervisor: ${document.getElementById('supervisor-name-sig').value || "Supervisor"}`, 14, yPos);
+            doc.text(`Date/Time: ${document.getElementById('ts-supervisor').innerText || new Date().toLocaleString() + " (Auto)"}`, 100, yPos);
+            if (pads['sig-supervisor'] && !pads['sig-supervisor'].isEmpty()) doc.addImage(pads['sig-supervisor'].toDataURL(), 'PNG', 14, yPos + 2, 50, 25);
             yPos += 35;
 
             document.querySelectorAll('#worker-signatures-container > div').forEach(row => {
                 if (yPos > 260) { doc.addPage(); yPos = 20; }
-                const name = row.querySelector('.worker-name-input').value || "Worker";
                 const pad = pads[row.querySelector('canvas').id];
-                const ts = row.querySelector('.timestamp-display').innerText || new Date().toLocaleString() + " (Auto)";
-                doc.text(`Worker: ${name}`, 14, yPos);
-                doc.text(`Date/Time: ${ts}`, 100, yPos);
+                doc.text(`Worker: ${row.querySelector('.worker-name-input').value || "Worker"}`, 14, yPos);
+                doc.text(`Date/Time: ${row.querySelector('.timestamp-display').innerText || new Date().toLocaleString() + " (Auto)"}`, 100, yPos);
                 if (pad && !pad.isEmpty()) doc.addImage(pad.toDataURL(), 'PNG', 14, yPos + 2, 50, 25);
                 yPos += 35;
             });
-
             doc.save('FLHA_Report.pdf');
         }
 
@@ -1758,80 +1862,91 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
             const m = getMewpDataObj();
-
-            doc.setFontSize(16);
-            doc.text("MEWP Pre-Use Inspection (Alberta OHS / CSA B354)", 14, 18);
-            doc.setFontSize(9);
-            doc.text(`Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 25);
-
-            doc.text(`Company: ${m.details.company || 'N/A'}`, 14, 33);
-            doc.text(`Project/Site: ${m.details.project || 'N/A'}`, 105, 33);
-            doc.text(`Operator: ${m.details.operator || 'N/A'} (Cert #: ${m.details.cert || 'N/A'})`, 14, 39);
-            doc.text(`Lift Type: ${m.details.type || 'N/A'} (${m.details.power || 'N/A'})`, 105, 39);
-            doc.text(`Make/Model: ${m.details.makeModel || 'N/A'}`, 14, 45);
-            doc.text(`Unit/Serial #: ${m.details.serial || 'N/A'}  |  Hours: ${m.details.hours || 'N/A'}`, 105, 45);
-            doc.text(`Annual Inspection Current: ${m.details.annualCurrent || 'Not Checked'}`, 14, 51);
-            doc.text(`Safe to Operate: ${m.safeToOperate || 'Not Selected'}`, 105, 51);
+            doc.setFontSize(16); doc.text("MEWP Pre-Use Inspection (Alberta OHS / CSA B354)", 14, 18);
+            doc.setFontSize(9); doc.text(`Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 25);
+            doc.text(`Company: ${m.details.company || 'N/A'}`, 14, 33); doc.text(`Project/Site: ${m.details.project || 'N/A'}`, 105, 33);
+            doc.text(`Operator: ${m.details.operator || 'N/A'} (Cert #: ${m.details.cert || 'N/A'})`, 14, 39); doc.text(`Lift Type: ${m.details.type || 'N/A'} (${m.details.power || 'N/A'})`, 105, 39);
+            doc.text(`Make/Model: ${m.details.makeModel || 'N/A'}`, 14, 45); doc.text(`Unit/Serial #: ${m.details.serial || 'N/A'}  |  Hours: ${m.details.hours || 'N/A'}`, 105, 45);
+            doc.text(`Annual Inspection Current: ${m.details.annualCurrent || 'Not Checked'}`, 14, 51); doc.text(`Safe to Operate: ${m.safeToOperate || 'Not Selected'}`, 105, 51);
 
             const rows = [];
-            MEWP_SECTIONS.forEach((sec, sIdx) => {
-                sec.items.forEach((item, iIdx) => {
-                    const key = `mewp_q_${sIdx}_${iIdx}`;
-                    rows.push([sec.title, item, m.checks[key] || 'Not Checked']);
-                });
-            });
-
-            doc.autoTable({
-                startY: 57,
-                head: [['Category', 'Inspection Item', 'Status']],
-                body: rows,
-                theme: 'grid',
-                styles: { fontSize: 7.5 },
-                headStyles: { fillColor: [30, 58, 138] }
-            });
+            MEWP_SECTIONS.forEach((sec, sIdx) => sec.items.forEach((item, iIdx) => rows.push([sec.title, item, m.checks[`mewp_q_${sIdx}_${iIdx}`] || 'Not Checked'])));
+            doc.autoTable({ startY: 57, head: [['Category', 'Inspection Item', 'Status']], body: rows, theme: 'grid', styles: { fontSize: 7.5 }, headStyles: { fillColor: [30, 58, 138] } });
 
             let yPos = doc.lastAutoTable.finalY + 10;
             if (yPos > 240) { doc.addPage(); yPos = 20; }
-
-            doc.setFontSize(10);
-            doc.text("Defects / Comments:", 14, yPos);
+            doc.setFontSize(10); doc.text("Defects / Comments:", 14, yPos);
             const cLines = doc.splitTextToSize(m.comments || "None", 180);
             doc.text(cLines, 14, yPos + 5);
             yPos += (cLines.length * 5) + 12;
 
             if (yPos > 220) { doc.addPage(); yPos = 20; }
             doc.text(`Operator: ${m.details.operator || 'Operator'}   |   ${m.signatures.operator.ts || new Date().toLocaleString()}`, 14, yPos);
-            if (pads['sig-mewp-operator'] && !pads['sig-mewp-operator'].isEmpty()) {
-                doc.addImage(pads['sig-mewp-operator'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
-            }
+            if (pads['sig-mewp-operator'] && !pads['sig-mewp-operator'].isEmpty()) doc.addImage(pads['sig-mewp-operator'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
             yPos += 32;
 
             if (m.signatures.supervisor.name || (pads['sig-mewp-supervisor'] && !pads['sig-mewp-supervisor'].isEmpty())) {
                 if (yPos > 250) { doc.addPage(); yPos = 20; }
                 doc.text(`Supervisor: ${m.signatures.supervisor.name || 'Supervisor'}   |   ${m.signatures.supervisor.ts || ''}`, 14, yPos);
-                if (pads['sig-mewp-supervisor'] && !pads['sig-mewp-supervisor'].isEmpty()) {
-                    doc.addImage(pads['sig-mewp-supervisor'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
-                }
+                if (pads['sig-mewp-supervisor'] && !pads['sig-mewp-supervisor'].isEmpty()) doc.addImage(pads['sig-mewp-supervisor'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
             }
-
             doc.save('MEWP_Inspection_Report.pdf');
+        }
+
+        // --- HARNESS PDF GENERATION ---
+        window.generateHarnessPDF = async function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const h = getHarnessDataObj();
+            doc.setFontSize(16); doc.text("Harness & Lanyard/SRL Inspection (Alberta OHS / CSA Z259)", 14, 18);
+            doc.setFontSize(9); doc.text(`Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 25);
+            doc.text(`Company: ${h.details.company || 'N/A'}`, 14, 33); doc.text(`Project/Site: ${h.details.project || 'N/A'}`, 105, 33);
+            doc.text(`Worker/Inspector: ${h.details.inspector || 'N/A'}`, 14, 39); doc.text(`Equipment: ${h.details.type || 'N/A'}`, 105, 39);
+            doc.text(`Manufacturer/Model: ${h.details.manufacturer || 'N/A'} / ${h.details.model || 'N/A'}`, 14, 45); doc.text(`Harness Serial #: ${h.details.serial || 'N/A'}`, 105, 45);
+            doc.text(`Mfg Date: ${h.details.mfgDate || 'N/A'}  |  First Use: ${h.details.firstUse || 'N/A'}`, 14, 51); doc.text(`Lanyard/SRL Serial #: ${h.details.lanyardSerial || 'N/A'}`, 105, 51);
+            doc.text(`Disposition: ${h.disposition || 'Not Selected'}`, 14, 57);
+
+            const rows = [];
+            HARNESS_SECTIONS.forEach((sec, sIdx) => sec.items.forEach((item, iIdx) => rows.push([sec.title, item, h.checks[`harness_q_${sIdx}_${iIdx}`] || 'Not Checked'])));
+            doc.autoTable({ startY: 63, head: [['Category', 'Inspection Item', 'Status']], body: rows, theme: 'grid', styles: { fontSize: 7.5 }, headStyles: { fillColor: [30, 58, 138] } });
+
+            let yPos = doc.lastAutoTable.finalY + 10;
+            if (yPos > 240) { doc.addPage(); yPos = 20; }
+            doc.setFontSize(10); doc.text("Defects / Corrective Action:", 14, yPos);
+            const cLines = doc.splitTextToSize(h.comments || "None", 180);
+            doc.text(cLines, 14, yPos + 5);
+            yPos += (cLines.length * 5) + 12;
+
+            if (yPos > 220) { doc.addPage(); yPos = 20; }
+            doc.text(`Inspector: ${h.details.inspector || 'Worker'}   |   ${h.signatures.inspector.ts || new Date().toLocaleString()}`, 14, yPos);
+            if (pads['sig-harness-inspector'] && !pads['sig-harness-inspector'].isEmpty()) doc.addImage(pads['sig-harness-inspector'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
+            yPos += 32;
+
+            if (h.signatures.supervisor.name || (pads['sig-harness-supervisor'] && !pads['sig-harness-supervisor'].isEmpty())) {
+                if (yPos > 250) { doc.addPage(); yPos = 20; }
+                doc.text(`Supervisor: ${h.signatures.supervisor.name || 'Supervisor'}   |   ${h.signatures.supervisor.ts || ''}`, 14, yPos);
+                if (pads['sig-harness-supervisor'] && !pads['sig-harness-supervisor'].isEmpty()) doc.addImage(pads['sig-harness-supervisor'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
+            }
+            doc.save('Harness_Inspection_Report.pdf');
         }
 
         // --- EMAIL LINKS ---
         document.getElementById('email-link').addEventListener('click', function() {
             const loc = document.getElementById('task-location').value || "Site";
             const proj = document.getElementById('project-number').value || "";
-            const subject = encodeURIComponent(`FLHA Report - ${proj} ${loc} - ${new Date().toLocaleDateString()}`);
-            const body = encodeURIComponent("Please find the attached FLHA report for today's tasks.\n\n[Please attach the downloaded PDF file manually]");
-            this.href = `mailto:?subject=${subject}&body=${body}`;
+            this.href = `mailto:?subject=${encodeURIComponent(`FLHA Report - ${proj} ${loc} - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached FLHA report for today's tasks.\n\n[Please attach the downloaded PDF file manually]")}`;
         });
 
         document.getElementById('mewp-email-link').addEventListener('click', function() {
             const proj = document.getElementById('mewp-project').value || "Site";
             const unit = document.getElementById('mewp-serial').value || "MEWP";
-            const subject = encodeURIComponent(`MEWP Pre-Use Inspection - ${proj} (${unit}) - ${new Date().toLocaleDateString()}`);
-            const body = encodeURIComponent("Please find the attached MEWP Pre-Use Inspection report.\n\n[Please attach the downloaded PDF file manually]");
-            this.href = `mailto:?subject=${subject}&body=${body}`;
+            this.href = `mailto:?subject=${encodeURIComponent(`MEWP Pre-Use Inspection - ${proj} (${unit}) - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached MEWP Pre-Use Inspection report.\n\n[Please attach the downloaded PDF file manually]")}`;
+        });
+
+        document.getElementById('harness-email-link').addEventListener('click', function() {
+            const proj = document.getElementById('harness-project').value || "Site";
+            const serial = document.getElementById('harness-serial').value || "Harness";
+            this.href = `mailto:?subject=${encodeURIComponent(`Harness Pre-Use Inspection - ${proj} (${serial}) - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached Harness & Lanyard/SRL Inspection report.\n\n[Please attach the downloaded PDF file manually]")}`;
         });
     </script>
 
