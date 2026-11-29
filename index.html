@@ -124,7 +124,7 @@
                 </div>
                 <div class="text-right text-xs">
                     <div id="current-date"></div>
-                    <div id="current-time"></div>
+                    <div id="current-time" class="tabular-nums"></div>
                 </div>
             </div>
         </header>
@@ -675,12 +675,23 @@
         // --- App Logic ---
         const pads = {};
 
-        window.onload = function() {
+        function updateClock() {
             const now = new Date();
             const dateEl = document.getElementById('current-date');
             const timeEl = document.getElementById('current-time');
             if (dateEl) dateEl.innerText = now.toLocaleDateString();
-            if (timeEl) timeEl.innerText = now.toLocaleTimeString();
+            if (timeEl) {
+                timeEl.innerText = now.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+        }
+
+        window.onload = function() {
+            updateClock();
+            setInterval(updateClock, 1000);
 
             addRiskRow();
             addOtherHazardField();
@@ -1062,7 +1073,6 @@
             document.getElementById('doc-id').value = docRef.id;
 
             if (!navigator.onLine) {
-                // Queue locally in IndexedDB; Firestore syncs automatically when signal returns
                 setDoc(docRef, saveData, { merge: true }).catch(console.error);
                 showToast(status === 'completed'
                     ? "Submitted offline! Will sync when back online."
