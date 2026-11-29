@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Silver Plains Electric - Digital FLHA</title>
+    <title>Silver Plains Electric - Safety Docs</title>
     <!-- Tailwind CSS for Mobile Styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Signature Pad Library -->
@@ -18,7 +18,7 @@
     <meta name="theme-color" content="#1e3a8a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="FLHA">
+    <meta name="apple-mobile-web-app-title" content="Safety Docs">
     <link rel="apple-touch-icon" href="./icon.png">
 
     <style>
@@ -30,7 +30,7 @@
 
         /* Custom Accordion Animation */
         .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
-        .accordion-content.active { max-height: 1000px; transition: max-height 0.5s ease-in; }
+        .accordion-content.active { max-height: 2000px; transition: max-height 0.5s ease-in; }
 
         /* Auth Screen Styles */
         #auth-container { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
@@ -53,8 +53,8 @@
     <!-- Auth Container -->
     <div id="auth-container" class="bg-gray-100">
         <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-            <h1 class="text-2xl font-bold text-blue-900 mb-2 text-center">Safety Portal</h1>
-            <p class="text-gray-500 text-center mb-6">Sign in to access FLHA Forms</p>
+            <h1 class="text-2xl font-bold text-blue-900 mb-2 text-center">Silver Plains Electric</h1>
+            <p class="text-gray-500 text-center mb-6">Sign in to access Safety Docs</p>
 
             <div id="auth-error" class="hidden bg-red-100 text-red-700 p-3 rounded mb-4 text-sm"></div>
 
@@ -84,7 +84,7 @@
         <!-- Sidebar Menu -->
         <nav id="sidebar" class="sidebar flex flex-col h-full">
             <div class="p-4 bg-blue-900 text-white flex justify-between items-center">
-                <span class="font-bold text-lg">Menu</span>
+                <span class="font-bold text-lg">Safety Docs Menu</span>
                 <button onclick="toggleSidebar()" class="text-2xl focus:outline-none">&times;</button>
             </div>
             <div class="flex-1 overflow-y-auto py-4">
@@ -96,14 +96,19 @@
 
                 <div class="border-t my-2"></div>
 
-                <div class="px-4">
+                <div class="px-4 space-y-1">
                     <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 mt-2 px-2">Safety Forms</h3>
-                    <button onclick="switchView('flha_new')" class="flex items-center w-full p-2 text-blue-700 bg-blue-50 rounded text-left font-medium">
-                        <span class="mr-3">➕</span> New FLHA Form
+                    <button onclick="switchView('flha_new')" class="flex items-center w-full p-2 text-blue-700 hover:bg-blue-50 rounded text-left font-medium">
+                        <span class="mr-3">📋</span> New FLHA Form
+                    </button>
+                    <button onclick="switchView('mewp_new')" class="flex items-center w-full p-2 text-blue-700 hover:bg-blue-50 rounded text-left font-medium">
+                        <span class="mr-3">🏗️</span> New MEWP Inspection
                     </button>
 
-                    <button onclick="switchView('history')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left mt-1">
-                        <span class="mr-3">📂</span> History / Saved
+                    <div class="border-t my-2"></div>
+
+                    <button onclick="switchView('history')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left">
+                        <span class="mr-3">📂</span> History / Saved Forms
                     </button>
                 </div>
             </div>
@@ -118,8 +123,8 @@
                 <div class="flex items-center">
                     <button onclick="toggleSidebar()" class="mr-4 text-2xl focus:outline-none">☰</button>
                     <div>
-                        <h1 class="text-xl font-bold">Digital FLHA</h1>
-                        <p class="text-xs text-blue-200">Field Level Hazard Assessment</p>
+                        <h1 id="header-title" class="text-xl font-bold">Digital FLHA</h1>
+                        <p id="header-subtitle" class="text-xs text-blue-200">Field Level Hazard Assessment</p>
                     </div>
                 </div>
                 <div class="text-right text-xs">
@@ -131,10 +136,11 @@
 
         <main class="max-w-3xl mx-auto p-4 space-y-6">
 
-            <!-- VIEW: FLHA FORM (Default) -->
+            <!-- ========================================================= -->
+            <!-- VIEW 1: FLHA FORM                                         -->
+            <!-- ========================================================= -->
             <div id="view-flha">
 
-                <!-- Status Bar -->
                 <div id="form-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 hidden">
                     Draft Mode - Not Submitted
                 </div>
@@ -156,7 +162,7 @@
                     </div>
                 </section>
 
-                <!-- Hazard Checklist Sections (Accordions) -->
+                <!-- Hazard Checklist Sections -->
                 <form id="hazard-form" class="space-y-6 mt-6">
                     <!-- 1. Ergonomic -->
                     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
@@ -491,16 +497,149 @@
                 </div>
             </div>
 
-            <!-- VIEW: DASHBOARD / HISTORY -->
+            <!-- ========================================================= -->
+            <!-- VIEW 2: MEWP PRE-USE INSPECTION (ALBERTA / CSA B354)      -->
+            <!-- ========================================================= -->
+            <div id="view-mewp" class="hidden space-y-6">
+
+                <div id="mewp-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold hidden">
+                    Draft Mode - Not Submitted
+                </div>
+
+                <!-- Red-Tag / Lockout Alert -->
+                <div id="mewp-defect-alert" class="hidden bg-red-600 text-white p-4 rounded-lg shadow font-bold text-sm">
+                    ⚠️ DEFECT IDENTIFIED — DO NOT OPERATE THIS MEWP. Remove the key, apply a Red Out-of-Service / Lockout Tag immediately, and report to your supervisor.
+                </div>
+
+                <!-- Equipment & Operator Details -->
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1 border-b pb-2">MEWP Pre-Use Inspection (Alberta OHS / CSA B354)</h2>
+                    <p class="text-xs text-gray-500 mb-4">Complete prior to each shift. Only trained and authorized operators may operate this equipment.</p>
+                    <input type="hidden" id="mewp-doc-id">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="mewp-company" placeholder="Company Name" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="mewp-project" placeholder="Project / Site Name" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="mewp-operator" placeholder="Operator Name" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="mewp-cert" placeholder="Operator Ticket / Cert #" class="w-full p-2 border rounded bg-gray-50">
+
+                        <select id="mewp-type" class="w-full p-2 border rounded bg-gray-50">
+                            <option value="">Select Lift Type...</option>
+                            <option value="Scissor Lift">Scissor Lift</option>
+                            <option value="Articulating Boom Lift">Articulating Boom Lift</option>
+                            <option value="Telescopic Boom Lift">Telescopic Boom Lift</option>
+                            <option value="Vertical Mast Lift">Vertical Mast Lift</option>
+                            <option value="Other MEWP">Other MEWP</option>
+                        </select>
+
+                        <select id="mewp-power" class="w-full p-2 border rounded bg-gray-50">
+                            <option value="">Select Power Source...</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Gas">Gas</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Dual-Fuel / Hybrid">Dual-Fuel / Hybrid</option>
+                        </select>
+
+                        <input type="text" id="mewp-make-model" placeholder="Make & Model (e.g., Skyjack SJ3219)" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="mewp-serial" placeholder="Unit # / Serial #" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="mewp-hours" placeholder="Hour Meter Reading" class="w-full p-2 border rounded bg-gray-50">
+
+                        <div class="flex items-center justify-between p-2 border rounded bg-gray-50">
+                            <span class="text-sm text-gray-700 font-medium">Annual Inspection Current?</span>
+                            <div class="flex space-x-3 text-sm">
+                                <label class="flex items-center space-x-1"><input type="radio" name="mewp_annual" value="Yes"><span>Yes</span></label>
+                                <label class="flex items-center space-x-1"><input type="radio" name="mewp_annual" value="No"><span>No</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic MEWP Checklist Sections -->
+                <div id="mewp-checklist-container" class="space-y-4"></div>
+
+                <!-- Final Safety Determination & Notes -->
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Inspection Result & Deficiencies</h2>
+
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded bg-gray-50 border">
+                        <span class="font-bold text-gray-800 text-sm">Is this MEWP safe to operate?</span>
+                        <div class="flex space-x-4 text-sm font-semibold">
+                            <label class="flex items-center space-x-2 text-green-700">
+                                <input type="radio" name="mewp_safe" value="Yes" onchange="checkMewpDefects()"><span>Yes — Safe to Operate</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-red-700">
+                                <input type="radio" name="mewp_safe" value="No" onchange="checkMewpDefects()"><span>No — Tag Out of Service</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Defects Found / Action Taken / Comments</label>
+                        <textarea id="mewp-comments" rows="3" placeholder="Describe any defects, tag-out details, or supervisor notification..." class="w-full p-2 border rounded bg-gray-50"></textarea>
+                    </div>
+                </section>
+
+                <!-- MEWP Signatures -->
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-6">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Signatures</h2>
+
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Operator Signature</label>
+                        <canvas id="sig-mewp-operator" class="signature-pad"></canvas>
+                        <div class="flex justify-between items-center mt-2">
+                            <button onclick="clearPad('sig-mewp-operator')" class="text-xs text-red-500 underline">Clear</button>
+                            <button onclick="submitSignature('ts-mewp-operator')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 shadow-sm">Submit Signature</button>
+                        </div>
+                        <div id="ts-mewp-operator" class="text-xs text-gray-500 mt-2 font-mono text-right h-4"></div>
+                    </div>
+
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Supervisor Name (Optional / Required if Defect Found)</label>
+                        <input type="text" id="mewp-supervisor-name" class="w-full p-2 mb-2 border rounded bg-white" placeholder="Enter Supervisor Name">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Supervisor Signature</label>
+                        <canvas id="sig-mewp-supervisor" class="signature-pad"></canvas>
+                        <div class="flex justify-between items-center mt-2">
+                            <button onclick="clearPad('sig-mewp-supervisor')" class="text-xs text-red-500 underline">Clear</button>
+                            <button onclick="submitSignature('ts-mewp-supervisor')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded hover:bg-blue-700 shadow-sm">Submit Signature</button>
+                        </div>
+                        <div id="ts-mewp-supervisor" class="text-xs text-gray-500 mt-2 font-mono text-right h-4"></div>
+                    </div>
+                </section>
+
+                <!-- MEWP Action Buttons -->
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                    <button onclick="saveMewpDraft(this)" class="bg-yellow-500 text-white py-3 rounded-lg font-bold shadow hover:bg-yellow-600 transition">
+                        Save Draft
+                    </button>
+                    <button onclick="submitMewpForm(this)" class="bg-green-700 text-white py-3 rounded-lg font-bold shadow hover:bg-green-800 transition">
+                        Submit Inspection
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="generateMewpPDF()" class="bg-gray-600 text-white py-2 rounded-lg font-bold shadow hover:bg-gray-700 text-sm">
+                        Download PDF
+                    </button>
+                    <a id="mewp-email-link" href="#" class="bg-gray-600 text-white py-2 rounded-lg font-bold shadow hover:bg-gray-700 text-center flex items-center justify-center text-sm">
+                        Draft Email
+                    </a>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 3: HISTORY / SAVED FORMS                             -->
+            <!-- ========================================================= -->
             <div id="view-history" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm">
-                    <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">My Saved Forms</h2>
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">My Saved Safety Forms</h2>
                     <div id="history-loading" class="text-center text-gray-500 py-4">Loading forms...</div>
                     <div id="history-list" class="space-y-3"></div>
                 </section>
             </div>
 
-            <!-- VIEW: COMPANY PROFILE -->
+            <!-- ========================================================= -->
+            <!-- VIEW 4: COMPANY PROFILE                                   -->
+            <!-- ========================================================= -->
             <div id="view-profile" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm">
                     <h2 class="text-lg font-semibold text-gray-800 mb-6 border-b pb-2">Company Profile</h2>
@@ -508,7 +647,7 @@
                     <div class="space-y-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
-                            <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Enter company name">
+                            <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Silver Plains Electric">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Company Address</label>
@@ -568,14 +707,139 @@
         const appId = 'flha-app-v1';
         let currentUser = null;
 
+        // --- MEWP Inspection Checklist Definition (Alberta OHS / CSA B354) ---
+        const MEWP_SECTIONS = [
+            {
+                id: 'mewp-sec-docs',
+                title: '1. Documentation & Decals',
+                items: [
+                    'Manufacturer\'s Operator Manual present in weather-resistant box',
+                    'Current Annual Inspection decal/certificate verified (within 12 months)',
+                    'Data / Capacity plate legible (SWL, max occupants, max wind speed)',
+                    'Safety, warning, and control markings/decals legible',
+                    'Emergency Rescue Plan in place (ground personnel know lowering procedure)'
+                ]
+            },
+            {
+                id: 'mewp-sec-visual',
+                title: '2. Visual & Structural Inspection (Machine Off)',
+                items: [
+                    'Wheels, tires, lug nuts & rims (no cuts, bulges, low pressure, or loose nuts)',
+                    'Guardrails, mid-rails, toe boards & entry gate/chain secure and undamaged',
+                    'Platform floor & extension deck clean, dry, locking pins functional',
+                    'Fall arrest / harness anchorage points undamaged and clearly marked',
+                    'Boom, scissor stack, pins, retainers & welds (no cracks, bends, or corrosion)',
+                    'Outriggers, stabilizers & pothole protection guards functional',
+                    'Cover panels, counterweight bolts & maintenance safety prop secure'
+                ]
+            },
+            {
+                id: 'mewp-sec-power',
+                title: '3. Power Source & Hydraulics (Electric / Gas / Diesel)',
+                items: [
+                    'Hydraulic fluid level adequate; no leaks at cylinders, hoses, or fittings',
+                    'Power track, hoses, cables & wiring harness free of chafing or damage',
+                    'Battery / Batteries: charged, terminals tight, clean, charger plug intact (Electric)',
+                    'Engine oil, coolant & fuel levels adequate; no ground leaks (Gas/Diesel)',
+                    'Engine belts, hoses & compartment free of debris (Gas/Diesel)'
+                ]
+            },
+            {
+                id: 'mewp-sec-controls',
+                title: '4. Function & Operational Controls (Ground & Platform)',
+                items: [
+                    'Emergency Stop (E-Stop) works at both Ground and Platform stations',
+                    'Ground controls successfully override Platform controls',
+                    'Emergency / Auxiliary Lowering system tested and functional',
+                    'Function-enable (deadman / foot switch / hold-to-run) returns to neutral',
+                    'Lift, lower, extend/retract, boom & turret rotate operate smoothly',
+                    'Drive (forward/reverse), steer & elevated drive speed reduction work',
+                    'Brakes stop and hold properly on level ground',
+                    'Horn, flashing beacon/strobe & tilt/descent/motion alarms work'
+                ]
+            },
+            {
+                id: 'mewp-sec-worksite',
+                title: '5. Worksite & Environmental Check',
+                items: [
+                    'Ground/floor surface firm, level, free of drop-offs, holes, or soft spots',
+                    'Overhead obstructions & energized power lines identified (safe clearance kept)',
+                    'Wind speed, weather & lighting within manufacturer limits',
+                    'Work area barricaded / pedestrian & vehicle traffic controlled',
+                    'Fall protection (harness & lanyard) inspected and worn where required'
+                ]
+            }
+        ];
+
+        function buildMewpChecklist() {
+            const container = document.getElementById('mewp-checklist-container');
+            container.innerHTML = '';
+            MEWP_SECTIONS.forEach((sec, sIdx) => {
+                let itemsHtml = '';
+                sec.items.forEach((item, iIdx) => {
+                    const name = `mewp_q_${sIdx}_${iIdx}`;
+                    itemsHtml += `
+                        <div class="py-3 border-b border-gray-100 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="text-sm text-gray-800">${item}</span>
+                            <div class="flex space-x-3 shrink-0 text-xs font-bold">
+                                <label class="flex items-center space-x-1 text-green-700 cursor-pointer">
+                                    <input type="radio" name="${name}" value="OK" onchange="checkMewpDefects()"><span>OK</span>
+                                </label>
+                                <label class="flex items-center space-x-1 text-red-600 cursor-pointer">
+                                    <input type="radio" name="${name}" value="DEFECT" onchange="checkMewpDefects()"><span>DEFECT</span>
+                                </label>
+                                <label class="flex items-center space-x-1 text-gray-500 cursor-pointer">
+                                    <input type="radio" name="${name}" value="N/A" onchange="checkMewpDefects()"><span>N/A</span>
+                                </label>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const html = `
+                    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                        <div class="section-header p-4 flex justify-between items-center bg-gray-50" onclick="toggleSection('${sec.id}')">
+                            <h3 class="font-semibold text-blue-900">${sec.title}</h3>
+                            <span class="text-2xl text-blue-500">+</span>
+                        </div>
+                        <div id="${sec.id}" class="accordion-content px-4 bg-white">
+                            <div class="pt-3 pb-1 flex justify-end">
+                                <button type="button" onclick="markMewpSectionOk(${sIdx})" class="text-xs bg-green-100 text-green-800 font-bold px-3 py-1 rounded hover:bg-green-200">
+                                    ✓ Mark Section OK
+                                </button>
+                            </div>
+                            <div class="pb-3">${itemsHtml}</div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        window.markMewpSectionOk = function(sIdx) {
+            const sec = MEWP_SECTIONS[sIdx];
+            sec.items.forEach((_, iIdx) => {
+                const okRadio = document.querySelector(`input[name="mewp_q_${sIdx}_${iIdx}"][value="OK"]`);
+                if (okRadio) okRadio.checked = true;
+            });
+            checkMewpDefects();
+        }
+
+        window.checkMewpDefects = function() {
+            const anyDefect = document.querySelector('#mewp-checklist-container input[value="DEFECT"]:checked');
+            const notSafe = document.querySelector('input[name="mewp_safe"][value="No"]:checked');
+            const alertBox = document.getElementById('mewp-defect-alert');
+            if (anyDefect || notSafe) {
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+        }
+
         // --- Offline Status Banner ---
         const offlineBanner = document.getElementById('offline-banner');
         function updateOnlineStatus() {
-            if (navigator.onLine) {
-                offlineBanner.classList.add('hidden');
-            } else {
-                offlineBanner.classList.remove('hidden');
-            }
+            offlineBanner.classList.toggle('hidden', navigator.onLine);
         }
         window.addEventListener('online', () => {
             updateOnlineStatus();
@@ -589,10 +853,8 @@
             const toast = document.getElementById('toast');
             const msg = document.getElementById('toast-message');
             msg.innerText = message;
-
             toast.classList.remove('bg-gray-800', 'bg-green-600', 'bg-red-600');
             toast.classList.add(isError ? 'bg-red-600' : 'bg-green-600');
-
             toast.classList.remove('hidden');
             setTimeout(() => toast.classList.add('hidden'), 3000);
         }
@@ -609,11 +871,10 @@
             if (user) {
                 authContainer.style.display = 'none';
                 appContent.style.display = 'block';
-
                 setTimeout(() => {
                     initPad('sig-supervisor');
                     Object.values(pads).forEach(pad => {
-                        if (pad.canvas.id !== 'sig-supervisor') {
+                        if (pad.canvas.id !== 'sig-supervisor' && pad.canvas.offsetWidth > 0) {
                             const canvas = pad.canvas;
                             const ratio = Math.max(window.devicePixelRatio || 1, 1);
                             canvas.width = canvas.offsetWidth * ratio;
@@ -635,33 +896,24 @@
             try {
                 errorDiv.classList.add('hidden');
                 await signInWithEmailAndPassword(auth, emailInput.value, passInput.value);
-            } catch (error) {
-                showError(error.message);
-            }
+            } catch (error) { showError(error.message); }
         });
 
         document.getElementById('btn-signup').addEventListener('click', async () => {
             try {
                 errorDiv.classList.add('hidden');
                 await createUserWithEmailAndPassword(auth, emailInput.value, passInput.value);
-            } catch (error) {
-                showError(error.message);
-            }
+            } catch (error) { showError(error.message); }
         });
 
         document.getElementById('btn-reset').addEventListener('click', async () => {
             const email = emailInput.value;
-            if (!email) {
-                showError("Please enter your email address to reset password.");
-                return;
-            }
+            if (!email) { showError("Please enter your email address to reset password."); return; }
             try {
                 await sendPasswordResetEmail(auth, email);
                 showToast("Password reset email sent!");
                 errorDiv.classList.add('hidden');
-            } catch (error) {
-                showError(error.message);
-            }
+            } catch (error) { showError(error.message); }
         });
 
         const btnSignoutSide = document.getElementById('btn-signout-sidebar');
@@ -672,7 +924,7 @@
             errorDiv.classList.remove('hidden');
         }
 
-        // --- App Logic ---
+        // --- App Logic & Live Clock ---
         const pads = {};
 
         function updateClock() {
@@ -693,6 +945,7 @@
             updateClock();
             setInterval(updateClock, 1000);
 
+            buildMewpChecklist();
             addRiskRow();
             addOtherHazardField();
             addPPEField();
@@ -789,7 +1042,6 @@
         window.addRiskRow = function() {
             const container = document.getElementById('risk-rows-container');
             const rowId = 'risk-row-' + Date.now() + Math.floor(Math.random() * 1000);
-
             const html = `
                 <div id="${rowId}" class="bg-gray-50 p-3 rounded border border-gray-200 relative risk-row">
                     <button onclick="removeRow('${rowId}')" class="absolute top-2 right-2 text-red-500 font-bold">×</button>
@@ -834,9 +1086,7 @@
             container.insertAdjacentHTML('beforeend', html);
         }
 
-        window.removeRow = function(id) {
-            document.getElementById(id).remove();
-        }
+        window.removeRow = function(id) { document.getElementById(id).remove(); }
 
         window.calcRisk = function(rowId) {
             const row = document.getElementById(rowId);
@@ -856,31 +1106,50 @@
             }
         }
 
-        // --- Sidebar Logic ---
+        // --- Sidebar & View Routing ---
         window.toggleSidebar = function() {
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebar-overlay').classList.toggle('open');
         }
 
         window.switchView = function(viewName) {
-            toggleSidebar();
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebar-overlay').classList.remove('open');
+
             const flha = document.getElementById('view-flha');
+            const mewp = document.getElementById('view-mewp');
             const profile = document.getElementById('view-profile');
             const history = document.getElementById('view-history');
+            const hTitle = document.getElementById('header-title');
+            const hSub = document.getElementById('header-subtitle');
 
             flha.classList.add('hidden');
+            mewp.classList.add('hidden');
             profile.classList.add('hidden');
             history.classList.add('hidden');
 
-            if (viewName === 'flha') {
+            if (viewName === 'flha' || viewName === 'flha_new') {
                 flha.classList.remove('hidden');
-            } else if (viewName === 'flha_new') {
-                flha.classList.remove('hidden');
-                resetForm();
+                hTitle.innerText = 'Digital FLHA';
+                hSub.innerText = 'Field Level Hazard Assessment';
+                if (viewName === 'flha_new') resetForm();
+            } else if (viewName === 'mewp' || viewName === 'mewp_new') {
+                mewp.classList.remove('hidden');
+                hTitle.innerText = 'MEWP Inspection';
+                hSub.innerText = 'Mobile Elevating Work Platform (AB)';
+                setTimeout(() => {
+                    initPad('sig-mewp-operator');
+                    initPad('sig-mewp-supervisor');
+                }, 50);
+                if (viewName === 'mewp_new') resetMewpForm();
             } else if (viewName === 'profile') {
                 profile.classList.remove('hidden');
+                hTitle.innerText = 'Company Profile';
+                hSub.innerText = 'Default Site & Company Info';
             } else if (viewName === 'history') {
                 history.classList.remove('hidden');
+                hTitle.innerText = 'Saved Forms';
+                hSub.innerText = 'FLHA & MEWP History';
                 loadHistory();
             }
         }
@@ -888,8 +1157,13 @@
         function resetForm() {
             document.getElementById('doc-id').value = '';
             document.getElementById('form-status-bar').classList.add('hidden');
-            document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
-            document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(el => el.checked = false);
+            document.querySelectorAll('#view-flha input[type="text"], #view-flha textarea').forEach(el => el.value = '');
+            document.querySelectorAll('#view-flha input[type="checkbox"], #view-flha input[type="radio"]').forEach(el => el.checked = false);
+
+            const profComp = document.getElementById('profile-company').value;
+            const profAddr = document.getElementById('profile-address').value;
+            if (profComp) document.getElementById('company-name').value = profComp;
+            if (profAddr) document.getElementById('site-address').value = profAddr;
 
             document.getElementById('risk-rows-container').innerHTML = '';
             addRiskRow();
@@ -900,23 +1174,42 @@
 
             document.getElementById('worker-signatures-container').innerHTML = '';
             for (const key in pads) {
-                if (key !== 'sig-supervisor') delete pads[key];
-                else pads[key].clear();
+                if (key.startsWith('sig-worker-')) delete pads[key];
+                else if (key === 'sig-supervisor') pads[key].clear();
             }
             addWorkerSignature();
-            document.querySelectorAll('.timestamp-display, #ts-supervisor').forEach(el => el.innerText = '');
+            document.querySelectorAll('#view-flha .timestamp-display, #ts-supervisor').forEach(el => el.innerText = '');
+        }
+
+        function resetMewpForm() {
+            document.getElementById('mewp-doc-id').value = '';
+            document.getElementById('mewp-status-bar').classList.add('hidden');
+            document.getElementById('mewp-defect-alert').classList.add('hidden');
+            document.querySelectorAll('#view-mewp input[type="text"], #view-mewp textarea, #view-mewp select').forEach(el => el.value = '');
+            document.querySelectorAll('#view-mewp input[type="radio"]').forEach(el => el.checked = false);
+
+            const profComp = document.getElementById('profile-company').value;
+            if (profComp) document.getElementById('mewp-company').value = profComp;
+
+            if (pads['sig-mewp-operator']) pads['sig-mewp-operator'].clear();
+            if (pads['sig-mewp-supervisor']) pads['sig-mewp-supervisor'].clear();
+            document.getElementById('ts-mewp-operator').innerText = '';
+            document.getElementById('ts-mewp-supervisor').innerText = '';
         }
 
         window.saveProfile = function() {
             const compName = document.getElementById('profile-company').value;
             const address = document.getElementById('profile-address').value;
-            if (compName) document.getElementById('company-name').value = compName;
+            if (compName) {
+                document.getElementById('company-name').value = compName;
+                document.getElementById('mewp-company').value = compName;
+            }
             if (address) document.getElementById('site-address').value = address;
             showToast("Company Profile Saved!");
             switchView('flha');
         }
 
-        // --- PERSISTENCE LOGIC (OFFLINE-SAFE FIRESTORE) ---
+        // --- FLHA PERSISTENCE ---
         function getFormDataObj() {
             const data = {
                 details: {
@@ -947,7 +1240,7 @@
                 }
             };
 
-            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+            document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => {
                 if (cb.value) data.hazards.push(cb.value);
             });
             document.querySelectorAll('.custom-hazard-input').forEach(el => {
@@ -999,16 +1292,14 @@
                         const container = document.getElementById('other-hazards-list');
                         const id = 'other-' + Math.random().toString(36).substr(2, 9);
                         const cleanVal = val.replace('Other: ', '');
-                        const html = `<div id="${id}" class="flex items-center space-x-2 other-hazard-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 custom-hazard-cb"><input type="text" value="${cleanVal}" class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`;
-                        container.insertAdjacentHTML('beforeend', html);
+                        container.insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-hazard-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-hazard-cb"><input type="text" value="${cleanVal}" class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
                     } else if (val.startsWith('PPE: ')) {
                         const container = document.getElementById('other-ppe-list');
                         const id = 'ppe-' + Math.random().toString(36).substr(2, 9);
                         const cleanVal = val.replace('PPE: ', '');
-                        const html = `<div id="${id}" class="flex items-center space-x-2 other-ppe-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 custom-ppe-cb"><input type="text" value="${cleanVal}" class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`;
-                        container.insertAdjacentHTML('beforeend', html);
+                        container.insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2 other-ppe-row"><input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded custom-ppe-cb"><input type="text" value="${cleanVal}" class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
                     } else {
-                        const cb = document.querySelector(`input[value="${val}"]`);
+                        const cb = document.querySelector(`#view-flha input[value="${val}"]`);
                         if (cb) cb.checked = true;
                     }
                 });
@@ -1027,11 +1318,9 @@
                     row.querySelector('.control-input').value = r.control;
                     window.calcRisk(row.id);
                 });
-            } else {
-                addRiskRow();
-            }
+            } else { addRiskRow(); }
 
-            if (data.signatures.supervisor) {
+            if (data.signatures?.supervisor) {
                 document.getElementById('supervisor-name-sig').value = data.signatures.supervisor.name;
                 document.getElementById('ts-supervisor').innerText = data.signatures.supervisor.ts;
                 if (data.signatures.supervisor.sig) {
@@ -1040,7 +1329,7 @@
                 }
             }
 
-            if (data.signatures.workers && data.signatures.workers.length > 0) {
+            if (data.signatures?.workers && data.signatures.workers.length > 0) {
                 document.getElementById('worker-signatures-container').innerHTML = '';
                 data.signatures.workers.forEach(w => {
                     addWorkerSignature();
@@ -1056,7 +1345,6 @@
             }
         }
 
-        // Helper: Writes to Firestore without hanging when offline
         async function writeFlhaDoc(status, btnEl, originalText) {
             const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'flhas');
             const existingId = document.getElementById('doc-id').value;
@@ -1064,23 +1352,20 @@
 
             const saveData = {
                 uid: currentUser.uid,
+                formType: 'FLHA',
                 status,
                 updatedAt: new Date(),
                 data: getFormDataObj()
             };
             if (!existingId) saveData.createdAt = new Date();
-
             document.getElementById('doc-id').value = docRef.id;
 
             if (!navigator.onLine) {
                 setDoc(docRef, saveData, { merge: true }).catch(console.error);
-                showToast(status === 'completed'
-                    ? "Submitted offline! Will sync when back online."
-                    : "Draft saved offline! Will sync when back online.");
+                showToast(status === 'completed' ? "Submitted offline! Will sync when back online." : "Draft saved offline! Will sync when back online.");
                 if (btnEl) btnEl.innerText = originalText;
                 return true;
             }
-
             await setDoc(docRef, saveData, { merge: true });
             showToast(status === 'completed' ? "Document Submitted Successfully!" : "Draft saved successfully!");
             return true;
@@ -1090,73 +1375,205 @@
             const originalText = btnEl ? btnEl.innerText : "Save Draft";
             if (!currentUser) { showToast("Please login to save.", true); return; }
             if (btnEl) btnEl.innerText = "Saving...";
-
-            try {
-                await writeFlhaDoc('draft', btnEl, originalText);
-            } catch (e) {
-                console.error(e);
-                showToast("Error saving: " + e.message, true);
-            } finally {
-                if (btnEl) btnEl.innerText = originalText;
-            }
+            try { await writeFlhaDoc('draft', btnEl, originalText); }
+            catch (e) { console.error(e); showToast("Error saving: " + e.message, true); }
+            finally { if (btnEl) btnEl.innerText = originalText; }
         }
 
         window.submitForm = async function(btnEl) {
             const originalText = btnEl ? btnEl.innerText : "Submit Document";
             if (!currentUser) { showToast("Please login to submit.", true); return; }
-
-            if (!document.getElementById('project-name').value) {
-                showToast("Please enter a Project Name.", true);
-                return;
-            }
-
+            if (!document.getElementById('project-name').value) { showToast("Please enter a Project Name.", true); return; }
             if (confirm("Are you sure you want to submit? This will mark the document as completed.")) {
                 if (btnEl) btnEl.innerText = "Submitting...";
                 try {
                     await writeFlhaDoc('completed', btnEl, originalText);
                     setTimeout(() => switchView('history'), 1200);
-                } catch (e) {
-                    console.error(e);
-                    showToast("Error submitting: " + e.message, true);
-                } finally {
-                    if (btnEl) btnEl.innerText = originalText;
-                }
+                } catch (e) { console.error(e); showToast("Error submitting: " + e.message, true); }
+                finally { if (btnEl) btnEl.innerText = originalText; }
             }
         }
 
+        // --- MEWP PERSISTENCE ---
+        function getMewpDataObj() {
+            const checks = {};
+            MEWP_SECTIONS.forEach((sec, sIdx) => {
+                sec.items.forEach((_, iIdx) => {
+                    const key = `mewp_q_${sIdx}_${iIdx}`;
+                    checks[key] = document.querySelector(`input[name="${key}"]:checked`)?.value || 'Not Checked';
+                });
+            });
+
+            return {
+                details: {
+                    company: document.getElementById('mewp-company').value,
+                    project: document.getElementById('mewp-project').value,
+                    operator: document.getElementById('mewp-operator').value,
+                    cert: document.getElementById('mewp-cert').value,
+                    type: document.getElementById('mewp-type').value,
+                    power: document.getElementById('mewp-power').value,
+                    makeModel: document.getElementById('mewp-make-model').value,
+                    serial: document.getElementById('mewp-serial').value,
+                    hours: document.getElementById('mewp-hours').value,
+                    annualCurrent: document.querySelector('input[name="mewp_annual"]:checked')?.value || null
+                },
+                checks,
+                safeToOperate: document.querySelector('input[name="mewp_safe"]:checked')?.value || null,
+                comments: document.getElementById('mewp-comments').value,
+                signatures: {
+                    operator: {
+                        ts: document.getElementById('ts-mewp-operator').innerText,
+                        sig: pads['sig-mewp-operator'] ? pads['sig-mewp-operator'].toDataURL() : ''
+                    },
+                    supervisor: {
+                        name: document.getElementById('mewp-supervisor-name').value,
+                        ts: document.getElementById('ts-mewp-supervisor').innerText,
+                        sig: pads['sig-mewp-supervisor'] ? pads['sig-mewp-supervisor'].toDataURL() : ''
+                    }
+                }
+            };
+        }
+
+        function loadMewpDataObj(data) {
+            resetMewpForm();
+            const d = data.details || {};
+            document.getElementById('mewp-company').value = d.company || '';
+            document.getElementById('mewp-project').value = d.project || '';
+            document.getElementById('mewp-operator').value = d.operator || '';
+            document.getElementById('mewp-cert').value = d.cert || '';
+            document.getElementById('mewp-type').value = d.type || '';
+            document.getElementById('mewp-power').value = d.power || '';
+            document.getElementById('mewp-make-model').value = d.makeModel || '';
+            document.getElementById('mewp-serial').value = d.serial || '';
+            document.getElementById('mewp-hours').value = d.hours || '';
+
+            if (d.annualCurrent) {
+                const r = document.querySelector(`input[name="mewp_annual"][value="${d.annualCurrent}"]`);
+                if (r) r.checked = true;
+            }
+            if (data.checks) {
+                Object.entries(data.checks).forEach(([key, val]) => {
+                    const r = document.querySelector(`input[name="${key}"][value="${val}"]`);
+                    if (r) r.checked = true;
+                });
+            }
+            if (data.safeToOperate) {
+                const r = document.querySelector(`input[name="mewp_safe"][value="${data.safeToOperate}"]`);
+                if (r) r.checked = true;
+            }
+            document.getElementById('mewp-comments').value = data.comments || '';
+            checkMewpDefects();
+
+            setTimeout(() => {
+                initPad('sig-mewp-operator');
+                initPad('sig-mewp-supervisor');
+                if (data.signatures?.operator) {
+                    document.getElementById('ts-mewp-operator').innerText = data.signatures.operator.ts || '';
+                    if (data.signatures.operator.sig) pads['sig-mewp-operator'].fromDataURL(data.signatures.operator.sig);
+                }
+                if (data.signatures?.supervisor) {
+                    document.getElementById('mewp-supervisor-name').value = data.signatures.supervisor.name || '';
+                    document.getElementById('ts-mewp-supervisor').innerText = data.signatures.supervisor.ts || '';
+                    if (data.signatures.supervisor.sig) pads['sig-mewp-supervisor'].fromDataURL(data.signatures.supervisor.sig);
+                }
+            }, 100);
+        }
+
+        async function writeMewpDoc(status, btnEl, originalText) {
+            const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'mewps');
+            const existingId = document.getElementById('mewp-doc-id').value;
+            const docRef = existingId ? doc(colRef, existingId) : doc(colRef);
+
+            const saveData = {
+                uid: currentUser.uid,
+                formType: 'MEWP',
+                status,
+                updatedAt: new Date(),
+                data: getMewpDataObj()
+            };
+            if (!existingId) saveData.createdAt = new Date();
+            document.getElementById('mewp-doc-id').value = docRef.id;
+
+            if (!navigator.onLine) {
+                setDoc(docRef, saveData, { merge: true }).catch(console.error);
+                showToast(status === 'completed' ? "MEWP Inspection submitted offline! Will sync when online." : "MEWP Draft saved offline!");
+                if (btnEl) btnEl.innerText = originalText;
+                return true;
+            }
+            await setDoc(docRef, saveData, { merge: true });
+            showToast(status === 'completed' ? "MEWP Inspection Submitted!" : "MEWP Draft saved!");
+            return true;
+        }
+
+        window.saveMewpDraft = async function(btnEl) {
+            const originalText = btnEl ? btnEl.innerText : "Save Draft";
+            if (!currentUser) { showToast("Please login to save.", true); return; }
+            if (btnEl) btnEl.innerText = "Saving...";
+            try { await writeMewpDoc('draft', btnEl, originalText); }
+            catch (e) { console.error(e); showToast("Error saving: " + e.message, true); }
+            finally { if (btnEl) btnEl.innerText = originalText; }
+        }
+
+        window.submitMewpForm = async function(btnEl) {
+            const originalText = btnEl ? btnEl.innerText : "Submit Inspection";
+            if (!currentUser) { showToast("Please login to submit.", true); return; }
+            if (!document.getElementById('mewp-project').value) { showToast("Please enter a Project / Site Name.", true); return; }
+            if (confirm("Submit this MEWP Pre-Use Inspection?")) {
+                if (btnEl) btnEl.innerText = "Submitting...";
+                try {
+                    await writeMewpDoc('completed', btnEl, originalText);
+                    setTimeout(() => switchView('history'), 1200);
+                } catch (e) { console.error(e); showToast("Error submitting: " + e.message, true); }
+                finally { if (btnEl) btnEl.innerText = originalText; }
+            }
+        }
+
+        // --- UNIFIED HISTORY (FLHA + MEWP) ---
         async function loadHistory() {
             if (!currentUser) return;
             const listEl = document.getElementById('history-list');
             const loading = document.getElementById('history-loading');
-
             listEl.innerHTML = '';
             loading.classList.remove('hidden');
 
             try {
-                const q = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'flhas'), orderBy("updatedAt", "desc"));
-                const querySnapshot = await getDocs(q);
+                const flhaQ = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'flhas'), orderBy("updatedAt", "desc"));
+                const mewpQ = query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'mewps'), orderBy("updatedAt", "desc"));
+
+                const [flhaSnap, mewpSnap] = await Promise.all([getDocs(flhaQ), getDocs(mewpQ)]);
                 loading.classList.add('hidden');
 
-                if (querySnapshot.empty) {
+                const allDocs = [];
+                flhaSnap.forEach(s => allDocs.push({ id: s.id, type: 'FLHA', ...s.data() }));
+                mewpSnap.forEach(s => allDocs.push({ id: s.id, type: 'MEWP', ...s.data() }));
+
+                allDocs.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+
+                if (allDocs.length === 0) {
                     listEl.innerHTML = '<div class="text-center text-gray-500">No saved forms found.</div>';
                     return;
                 }
 
-                querySnapshot.forEach((docSnap) => {
-                    const d = docSnap.data();
+                allDocs.forEach((d) => {
                     const statusColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+                    const typeColor = d.type === 'MEWP' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800';
                     const dateStr = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
-                    const projName = d.data.details.project || "Untitled Project";
+                    const title = d.type === 'MEWP'
+                        ? `${d.data?.details?.project || 'Untitled Site'} — ${d.data?.details?.type || 'MEWP'}`
+                        : (d.data?.details?.project || 'Untitled Project');
 
                     const item = document.createElement('div');
                     item.className = "bg-gray-50 p-3 rounded border border-gray-200 flex justify-between items-center";
                     item.innerHTML = `
                         <div>
-                            <div class="font-bold text-gray-800">${projName}</div>
+                            <div class="font-bold text-gray-800">${title}</div>
                             <div class="text-xs text-gray-500">Last updated: ${dateStr}</div>
-                            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold mt-1 ${statusColor}">${d.status.toUpperCase()}</span>
+                            <div class="flex space-x-2 mt-1">
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-bold ${typeColor}">${d.type}</span>
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-bold ${statusColor}">${(d.status || 'draft').toUpperCase()}</span>
+                            </div>
                         </div>
-                        <button class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700" onclick="window.loadDoc('${docSnap.id}')">
+                        <button class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700" onclick="window.loadSavedDoc('${d.type}', '${d.id}')">
                             ${d.status === 'completed' ? 'View' : 'Edit'}
                         </button>
                     `;
@@ -1168,27 +1585,35 @@
             }
         }
 
-        window.loadDoc = async function(id) {
+        window.loadSavedDoc = async function(type, id) {
             try {
-                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'flhas', id);
-                const docSnap = await getDoc(docRef);
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
+                const colName = type === 'MEWP' ? 'mewps' : 'flhas';
+                const docSnap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, id));
+                if (!docSnap.exists()) { showToast("Document not found!", true); return; }
+
+                const data = docSnap.data();
+                if (type === 'MEWP') {
+                    switchView('mewp');
+                    loadMewpDataObj(data.data);
+                    document.getElementById('mewp-doc-id').value = id;
+                    const sb = document.getElementById('mewp-status-bar');
+                    sb.classList.remove('hidden');
+                    sb.className = data.status === 'completed'
+                        ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold block"
+                        : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold block";
+                    sb.innerText = data.status === 'completed' ? "Inspection Completed" : "Draft Mode";
+                } else {
                     switchView('flha');
                     loadFormDataObj(data.data);
                     document.getElementById('doc-id').value = id;
-
                     const sb = document.getElementById('form-status-bar');
                     sb.classList.remove('hidden');
-                    if (data.status === 'completed') {
-                        sb.className = "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
-                        sb.innerText = "Document Completed - Read Only Mode (Submit updates to overwrite)";
-                    } else {
-                        sb.className = "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
-                        sb.innerText = "Draft Mode - Unsaved Changes will be lost if you exit";
-                    }
-                } else {
-                    showToast("Document not found!", true);
+                    sb.className = data.status === 'completed'
+                        ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block"
+                        : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
+                    sb.innerText = data.status === 'completed'
+                        ? "Document Completed - Read Only Mode (Submit updates to overwrite)"
+                        : "Draft Mode - Unsaved Changes will be lost if you exit";
                 }
             } catch (e) {
                 console.error(e);
@@ -1196,6 +1621,7 @@
             }
         }
 
+        // --- FLHA PDF GENERATION ---
         window.generatePDF = async function() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
@@ -1230,17 +1656,14 @@
             doc.setFont("helvetica", "normal");
 
             let yPos = 65 + (descLines.length * 5) + 5;
-
             doc.setFontSize(12);
             doc.text("Identified Hazards", 14, yPos);
             yPos += 6;
             doc.setFontSize(9);
 
             const checkedHazards = [];
-            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-                if (cb.value && !cb.classList.contains('custom-hazard-cb') && !cb.classList.contains('custom-ppe-cb')) {
-                    checkedHazards.push(cb.value);
-                }
+            document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => {
+                if (cb.value && !cb.classList.contains('custom-hazard-cb') && !cb.classList.contains('custom-ppe-cb')) checkedHazards.push(cb.value);
             });
             document.querySelectorAll('#other-hazards-list > div').forEach(row => {
                 const cb = row.querySelector('.custom-hazard-cb');
@@ -1267,12 +1690,9 @@
             const ppeStatus = document.querySelector('input[name="ppe_inspected"]:checked')?.value || "Not Checked";
 
             doc.setFontSize(10);
-            doc.text(`Tools inspected prior to use?  [ ${toolsStatus} ]`, 14, yPos);
-            yPos += 5;
-            doc.text(`Equipment inspected prior to use?  [ ${equipStatus} ]`, 14, yPos);
-            yPos += 5;
-            doc.text(`PPE inspected prior to use?  [ ${ppeStatus} ]`, 14, yPos);
-            yPos += 10;
+            doc.text(`Tools inspected prior to use?  [ ${toolsStatus} ]`, 14, yPos); yPos += 5;
+            doc.text(`Equipment inspected prior to use?  [ ${equipStatus} ]`, 14, yPos); yPos += 5;
+            doc.text(`PPE inspected prior to use?  [ ${ppeStatus} ]`, 14, yPos); yPos += 10;
 
             doc.setFontSize(12);
             doc.text("Risk Assessment Matrix", 14, yPos);
@@ -1324,7 +1744,6 @@
                 const name = row.querySelector('.worker-name-input').value || "Worker";
                 const pad = pads[row.querySelector('canvas').id];
                 const ts = row.querySelector('.timestamp-display').innerText || new Date().toLocaleString() + " (Auto)";
-
                 doc.text(`Worker: ${name}`, 14, yPos);
                 doc.text(`Date/Time: ${ts}`, 100, yPos);
                 if (pad && !pad.isEmpty()) doc.addImage(pad.toDataURL(), 'PNG', 14, yPos + 2, 50, 25);
@@ -1334,12 +1753,84 @@
             doc.save('FLHA_Report.pdf');
         }
 
-        const emailLink = document.getElementById('email-link');
-        emailLink.addEventListener('click', function() {
+        // --- MEWP PDF GENERATION ---
+        window.generateMewpPDF = async function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const m = getMewpDataObj();
+
+            doc.setFontSize(16);
+            doc.text("MEWP Pre-Use Inspection (Alberta OHS / CSA B354)", 14, 18);
+            doc.setFontSize(9);
+            doc.text(`Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 25);
+
+            doc.text(`Company: ${m.details.company || 'N/A'}`, 14, 33);
+            doc.text(`Project/Site: ${m.details.project || 'N/A'}`, 105, 33);
+            doc.text(`Operator: ${m.details.operator || 'N/A'} (Cert #: ${m.details.cert || 'N/A'})`, 14, 39);
+            doc.text(`Lift Type: ${m.details.type || 'N/A'} (${m.details.power || 'N/A'})`, 105, 39);
+            doc.text(`Make/Model: ${m.details.makeModel || 'N/A'}`, 14, 45);
+            doc.text(`Unit/Serial #: ${m.details.serial || 'N/A'}  |  Hours: ${m.details.hours || 'N/A'}`, 105, 45);
+            doc.text(`Annual Inspection Current: ${m.details.annualCurrent || 'Not Checked'}`, 14, 51);
+            doc.text(`Safe to Operate: ${m.safeToOperate || 'Not Selected'}`, 105, 51);
+
+            const rows = [];
+            MEWP_SECTIONS.forEach((sec, sIdx) => {
+                sec.items.forEach((item, iIdx) => {
+                    const key = `mewp_q_${sIdx}_${iIdx}`;
+                    rows.push([sec.title, item, m.checks[key] || 'Not Checked']);
+                });
+            });
+
+            doc.autoTable({
+                startY: 57,
+                head: [['Category', 'Inspection Item', 'Status']],
+                body: rows,
+                theme: 'grid',
+                styles: { fontSize: 7.5 },
+                headStyles: { fillColor: [30, 58, 138] }
+            });
+
+            let yPos = doc.lastAutoTable.finalY + 10;
+            if (yPos > 240) { doc.addPage(); yPos = 20; }
+
+            doc.setFontSize(10);
+            doc.text("Defects / Comments:", 14, yPos);
+            const cLines = doc.splitTextToSize(m.comments || "None", 180);
+            doc.text(cLines, 14, yPos + 5);
+            yPos += (cLines.length * 5) + 12;
+
+            if (yPos > 220) { doc.addPage(); yPos = 20; }
+            doc.text(`Operator: ${m.details.operator || 'Operator'}   |   ${m.signatures.operator.ts || new Date().toLocaleString()}`, 14, yPos);
+            if (pads['sig-mewp-operator'] && !pads['sig-mewp-operator'].isEmpty()) {
+                doc.addImage(pads['sig-mewp-operator'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
+            }
+            yPos += 32;
+
+            if (m.signatures.supervisor.name || (pads['sig-mewp-supervisor'] && !pads['sig-mewp-supervisor'].isEmpty())) {
+                if (yPos > 250) { doc.addPage(); yPos = 20; }
+                doc.text(`Supervisor: ${m.signatures.supervisor.name || 'Supervisor'}   |   ${m.signatures.supervisor.ts || ''}`, 14, yPos);
+                if (pads['sig-mewp-supervisor'] && !pads['sig-mewp-supervisor'].isEmpty()) {
+                    doc.addImage(pads['sig-mewp-supervisor'].toDataURL(), 'PNG', 14, yPos + 2, 50, 22);
+                }
+            }
+
+            doc.save('MEWP_Inspection_Report.pdf');
+        }
+
+        // --- EMAIL LINKS ---
+        document.getElementById('email-link').addEventListener('click', function() {
             const loc = document.getElementById('task-location').value || "Site";
             const proj = document.getElementById('project-number').value || "";
             const subject = encodeURIComponent(`FLHA Report - ${proj} ${loc} - ${new Date().toLocaleDateString()}`);
             const body = encodeURIComponent("Please find the attached FLHA report for today's tasks.\n\n[Please attach the downloaded PDF file manually]");
+            this.href = `mailto:?subject=${subject}&body=${body}`;
+        });
+
+        document.getElementById('mewp-email-link').addEventListener('click', function() {
+            const proj = document.getElementById('mewp-project').value || "Site";
+            const unit = document.getElementById('mewp-serial').value || "MEWP";
+            const subject = encodeURIComponent(`MEWP Pre-Use Inspection - ${proj} (${unit}) - ${new Date().toLocaleDateString()}`);
+            const body = encodeURIComponent("Please find the attached MEWP Pre-Use Inspection report.\n\n[Please attach the downloaded PDF file manually]");
             this.href = `mailto:?subject=${subject}&body=${body}`;
         });
     </script>
