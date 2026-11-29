@@ -103,6 +103,16 @@
                 <button onclick="openDynamicForm('incident')" class="flex items-center w-full p-2 text-red-700 hover:bg-red-50 rounded text-left font-medium"><span class="mr-2">🚨</span> Incident Report (OHS s.33)</button>
                 <button onclick="openDynamicForm('witness')" class="flex items-center w-full p-2 text-red-700 hover:bg-red-50 rounded text-left font-medium"><span class="mr-2">📝</span> Witness Statement</button>
                 <button onclick="openDynamicForm('firstaid')" class="flex items-center w-full p-2 text-red-700 hover:bg-red-50 rounded text-left font-medium"><span class="mr-2">🩹</span> First Aid Treatment Record</button>
+
+                <div class="border-t my-2"></div>
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 pt-1">SECOR Program & Admin</h3>
+                <button onclick="openDynamicForm('orientation')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">👋</span> Orientation Checklist</button>
+                <button onclick="openDynamicForm('competency')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">🎓</span> Task Competency Assessment</button>
+                <button onclick="openDynamicForm('fha')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">📊</span> Formal Hazard Assessment (FHA)</button>
+                <button onclick="openDynamicForm('drill')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">🚨</span> Emergency Drill Report</button>
+                <button onclick="openDynamicForm('maintenance')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">🔧</span> Maintenance & Calibration Log</button>
+                <button onclick="openDynamicForm('action_plan')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">🎯</span> Corrective Action / SECOR Plan</button>
+                <button onclick="openDynamicForm('discipline')" class="flex items-center w-full p-2 text-emerald-800 hover:bg-emerald-50 rounded text-left font-medium"><span class="mr-2">⚖️</span> Discipline / Work Refusal</button>
             </div>
             <div class="p-3 border-t">
                 <button id="btn-signout-sidebar" class="w-full text-left text-red-600 p-2 hover:bg-red-50 rounded font-medium text-sm">Sign Out</button>
@@ -140,7 +150,7 @@
                         <input type="text" id="company-name" placeholder="Company Name" class="w-full p-2 border rounded bg-gray-50">
                         <input type="text" id="project-name" placeholder="Project Name" class="w-full p-2 border rounded bg-gray-50">
                         <input type="text" id="project-number" placeholder="Project Number" class="w-full p-2 border rounded bg-gray-50">
-                        <input type="text" id="site-address" placeholder="Site Location/Address" class="w-full p-2 border rounded bg-gray-50">
+                        <input type="text" id="site-address" placeholder="Site Address" class="w-full p-2 border rounded bg-gray-50">
                         <input type="text" id="task-location" placeholder="Task Location" class="w-full p-2 border rounded bg-gray-50">
                         <input type="text" id="emergency-number" placeholder="Emergency Number" class="w-full p-2 border rounded bg-gray-50">
                         <input type="text" id="muster-point" placeholder="Muster Point" class="w-full p-2 border rounded bg-gray-50">
@@ -315,7 +325,7 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 2: UNIFIED DYNAMIC FORM ENGINE (ALL 13 OTHER FORMS)  -->
+            <!-- VIEW 2: UNIFIED DYNAMIC FORM ENGINE (ALL 20 OTHER FORMS)  -->
             <!-- ========================================================= -->
             <div id="view-dynamic" class="hidden space-y-6">
                 <div id="dyn-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold hidden">Draft Mode</div>
@@ -323,7 +333,6 @@
                 <input type="hidden" id="dyn-doc-id">
                 <div id="dyn-form-body" class="space-y-6"></div>
 
-                <!-- Dynamic Action Buttons -->
                 <div class="grid grid-cols-2 gap-4 pt-2">
                     <button onclick="saveDynamic('draft', this)" class="bg-yellow-500 text-white py-3 rounded-lg font-bold shadow hover:bg-yellow-600">Save Draft</button>
                     <button onclick="saveDynamic('completed', this)" class="bg-green-700 text-white py-3 rounded-lg font-bold shadow hover:bg-green-800">Submit Document</button>
@@ -388,7 +397,7 @@
         let activeDynKey = null;
 
         // =====================================================================
-        // FORM DEFINITIONS (ALBERTA OHS / CSA / SECOR ALIGNED)
+        // ALL 20 DYNAMIC FORM DEFINITIONS (EVERY FORM INCLUDES SITE ADDRESS)
         // =====================================================================
         const FORM_DEFS = {
             tailgate: {
@@ -396,6 +405,7 @@
                 title: 'Tailgate / Toolbox Meeting', sub: 'Alberta SECOR Safety Communication',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'date', label: 'Meeting Date', type: 'date' }, { id: 'leader', label: 'Meeting Leader / Supervisor' },
                     { id: 'topic', label: 'Main Safety Topic Discussed', full: true },
                     { id: 'hazards', label: 'Site Hazards, Incidents & Corrective Actions Reviewed', type: 'textarea', full: true },
@@ -410,6 +420,7 @@
                 alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT OPERATE THIS MEWP. Remove key, apply Red Out-of-Service Tag, and notify supervisor.',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'operator', label: 'Operator Name' }, { id: 'cert', label: 'Operator Ticket / Cert #' },
                     { id: 'type', label: 'Lift Type', type: 'select', opts: ['Scissor Lift', 'Articulating Boom Lift', 'Telescopic Boom Lift', 'Vertical Mast Lift'] },
                     { id: 'power', label: 'Power Source', type: 'select', opts: ['Electric', 'Gas', 'Diesel', 'Dual-Fuel / Hybrid'] },
@@ -431,6 +442,7 @@
                 alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT USE THIS HARNESS/LANYARD. Remove from service immediately and tag out per Alberta OHS Part 9.',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'inspector', label: 'Worker / Inspector Name' },
                     { id: 'type', label: 'Equipment Type', type: 'select', opts: ['Full Body Harness Only', 'Harness + Energy-Absorbing Lanyard', 'Harness + SRL (Retractable)', 'Harness + Travel Restraint Lanyard'] },
                     { id: 'manufacturer', label: 'Manufacturer (3M, MSA, etc.)' }, { id: 'model', label: 'Model # / CSA Class' },
@@ -451,6 +463,7 @@
                 alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT USE THIS LADDER. Tag Out of Service immediately.',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'inspector', label: 'Inspector Name' }, { id: 'ladderId', label: 'Ladder ID / Unit #' },
                     { id: 'type', label: 'Ladder Type', type: 'select', opts: ['Fibreglass Step Ladder (CSA Grade 1A)', 'Fibreglass Extension Ladder', 'Platform / Podium Ladder', 'A-Frame / Multi-Purpose'] },
                     { id: 'height', label: 'Height (e.g., 6 ft, 8 ft, 24 ft)' }
@@ -467,6 +480,7 @@
                 alertMsg: '⚠️ DEFICIENCIES FOUND — Assign corrective actions and due dates below.',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site or Vehicle Unit #', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'inspType', label: 'Inspection Type', type: 'select', opts: ['Worksite / Housekeeping Inspection', 'Commercial Vehicle / Van Pre-Trip', 'Shop / Yard Inspection'] },
                     { id: 'inspector', label: 'Inspector Name' }, { id: 'odometer', label: 'Odometer / Area Inspected' }
                 ],
@@ -482,6 +496,7 @@
                 title: 'Lockout / Tagout & Zero-Energy Log', sub: 'Alberta OHS Code Part 15 / CSA Z460',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'equipment', label: 'Equipment / Panel / Circuit Isolated', full: true },
                     { id: 'voltage', label: 'Voltage / Energy Sources (Electrical, Stored, etc.)' },
                     { id: 'isolationPoint', label: 'Isolation Point (Breaker #, Disconnect ID)' },
@@ -498,6 +513,7 @@
                 alertMsg: '⚡ HIGH RISK: Energized work is permitted ONLY when de-energizing introduces additional hazard or is infeasible under CSA Z462.',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'circuit', label: 'Circuit / Equipment & Location' }, { id: 'voltage', label: 'Nominal Voltage & Phase' },
                     { id: 'justification', label: 'Justification Why Circuit Cannot Be De-Energized', type: 'textarea', full: true },
                     { id: 'boundaries', label: 'Shock & Arc Flash Boundaries (Limited / Restricted / Arc Flash)' },
@@ -511,6 +527,7 @@
                 title: 'Fall Protection & Rescue Plan', sub: 'Alberta OHS Code Part 9 (s. 140)',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'location', label: 'Specific Work Area / Elevation' }, { id: 'height', label: 'Working Height (e.g., 6m)' },
                     { id: 'emsPhone', label: 'Emergency # (911 / Site Security)' }, { id: 'muster', label: 'Muster Point / EMS Gate' },
                     { id: 'lead', label: 'Designated Rescue Lead' }, { id: 'firstAid', label: 'Designated First Aider' },
@@ -528,6 +545,7 @@
                 title: 'Hot Work Permit', sub: 'Welding, Grinding, Cutting & Torching',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'location', label: 'Exact Hot Work Location' }, { id: 'workType', label: 'Type of Hot Work (Grinding, Welding, Cadweld, Torch)' },
                     { id: 'startTime', label: 'Permit Start Time', type: 'time' }, { id: 'endTime', label: 'Permit Expiry Time', type: 'time' },
                     { id: 'fireWatch', label: 'Designated Fire Watch Name' }
@@ -544,6 +562,7 @@
                 alertMsg: '⚠️ CONFINED SPACE: Continuous atmospheric monitoring, trained Entry Attendant, and written Rescue Plan are mandatory.',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'spaceId', label: 'Space ID / Location (Vault, Manhole, Pit)' }, { id: 'purpose', label: 'Purpose of Entry' },
                     { id: 'attendant', label: 'Entry Attendant (Tending Worker) Name' }, { id: 'entrants', label: 'Authorized Entrants (Names)' },
                     { id: 'gasTest', label: 'Gas Monitor Readings (O2: 19.5-23% | LEL: <10% | H2S | CO)', full: true },
@@ -558,6 +577,7 @@
                 alertMsg: '🚨 ALBERTA OHS s.33: DO NOT DISTURB SCENE. Report serious injuries/PSIs immediately to Alberta OHS (1-866-415-8690).',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' },
                     { id: 'type', label: 'Classification', type: 'select', opts: ['Near Miss', 'First Aid', 'Medical Aid (WCB)', 'Lost Time / Modified Work (WCB)', 'Property / Equipment Damage', 'Potentially Serious Incident (PSI - OHS)', 'Serious Injury / Hospitalization (OHS s.33)'] },
                     { id: 'location', label: 'Exact Location on Site' }, { id: 'worker', label: 'Involved / Injured Worker Name' }, { id: 'witnesses', label: 'Witness Names' },
@@ -573,6 +593,7 @@
                 title: 'Witness Statement', sub: 'Alberta OHS Incident Support',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' },
                     { id: 'name', label: 'Witness Full Name', req: true }, { id: 'phone', label: 'Witness Phone / Contact' },
                     { id: 'role', label: 'Trade / Employer' }, { id: 'vantage', label: 'Your Exact Location / Distance from Incident' },
@@ -587,6 +608,7 @@
                 alertMsg: '🔒 CONFIDENTIAL MEDICAL RECORD: Retain securely for at least 3 years per Alberta OHS Code Part 11 (s. 183-184).',
                 fields: [
                     { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
                     { id: 'date', label: 'Date of Injury/Illness', type: 'date' }, { id: 'time', label: 'Time of Treatment', type: 'time' },
                     { id: 'worker', label: 'Injured Worker Name', req: true }, { id: 'firstAider', label: 'First Aider Name & Cert Level' },
                     { id: 'injury', label: 'Nature & Body Part of Injury / Illness', full: true },
@@ -594,6 +616,111 @@
                     { id: 'outcome', label: 'Outcome', type: 'select', opts: ['Returned to Regular Work', 'Modified Duties', 'Sent for Medical Aid / Clinic', 'Transported via Ambulance (911)'] }
                 ],
                 sigs: [{ id: 'firstAider', label: 'First Aider Signature' }, { id: 'worker', label: 'Injured Worker Signature' }]
+            },
+            // --- 7 NEW SECOR OPERATIONAL FORMS ---
+            orientation: {
+                col: 'orientations', badge: 'ORIENTATION', color: 'bg-lime-100 text-lime-800',
+                title: 'Employee / Subcontractor / Visitor Orientation', sub: 'Alberta SECOR Element 5',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
+                    { id: 'orientType', label: 'Orientation Type', type: 'select', opts: ['New Employee Orientation', 'Site-Specific Orientation', 'Subcontractor Orientation', 'Visitor Orientation'] },
+                    { id: 'workerName', label: 'Worker / Visitor Full Name', req: true },
+                    { id: 'role', label: 'Position / Trade / Company' }, { id: 'certs', label: 'Tickets Verified (CSTS 2020, First Aid, MEWP, Fall Pro, WHMIS)' },
+                    { id: 'emergencyContact', label: 'Emergency Contact Name & Phone', full: true }
+                ],
+                checklists: [
+                    { title: '1. Mandatory Alberta OHS & SECOR Orientation Topics', items: ['Corporate Health & Safety Policy & Safety Rules reviewed', 'Alberta OHS Worker Rights (Right to Know, Participate, Refuse Unsafe Work)', 'Violence & Harassment Prevention Policy reviewed', 'Hazard Assessment (FHA / FLHA) & Incident Reporting procedures explained', 'Emergency Response Plan, Muster Point, First Aid & Fire Extinguishers shown', 'Mandatory PPE, Fit-for-Duty & Disciplinary Policy reviewed', 'WHMIS / SDS location & High-Risk Permits (LOTO, Fall Pro, MEWP) explained'] }
+                ],
+                footerFields: [{ id: 'notes', label: 'Additional Site Rules / Notes', type: 'textarea', full: true }],
+                sigs: [{ id: 'worker', label: 'Worker / Visitor Signature' }, { id: 'supervisor', label: 'Orientation Leader / Supervisor Signature' }]
+            },
+            competency: {
+                col: 'competencies', badge: 'COMPETENCY', color: 'bg-green-100 text-green-800',
+                title: 'Task Competency Assessment', sub: 'Alberta OHS / SECOR Element 5',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
+                    { id: 'workerName', label: 'Worker Name Being Assessed', req: true }, { id: 'assessor', label: 'Competent Assessor / Supervisor Name' },
+                    { id: 'task', label: 'Task / Equipment Assessed (e.g., MEWP, LOTO, Panel Work, Fall Pro)', full: true },
+                    { id: 'certs', label: 'Relevant Certificates / Trade Tickets Verified' },
+                    { id: 'result', label: 'Assessment Result', type: 'select', opts: ['Competent — Authorized to Perform Unsupervised', 'Needs Supervision — Further Training Required', 'Not Competent — Do Not Perform Task'] },
+                    { id: 'observations', label: 'Practical Demonstration Observations & Feedback', type: 'textarea', full: true }
+                ],
+                checklists: [
+                    { title: '1. Competency Verification Criteria', items: ['Worker can identify key hazards & controls for this task', 'Worker demonstrates correct PPE selection, inspection & use', 'Worker follows Safe Work Procedure (SWP) step-by-step safely', 'Worker knows emergency / shut-down / rescue procedures'] }
+                ],
+                sigs: [{ id: 'worker', label: 'Worker Signature' }, { id: 'assessor', label: 'Assessor / Supervisor Signature' }]
+            },
+            fha: {
+                col: 'fhas', badge: 'FHA', color: 'bg-blue-200 text-blue-900',
+                title: 'Formal Hazard Assessment (FHA)', sub: 'Alberta OHS Code Part 2 / SECOR Element 2',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Job Position / Department / Project', req: true },
+                    { id: 'siteAddress', label: 'Site / Office Address', full: true },
+                    { id: 'reviewDate', label: 'Assessment / Annual Review Date', type: 'date' }, { id: 'taskName', label: 'Core Job Task Evaluated' },
+                    { id: 'physical', label: 'Physical Hazards (Electrical, Heights, Noise, Pinch, Lifting)', type: 'textarea', full: true },
+                    { id: 'chemical', label: 'Chemical Hazards (Solvents, PVC Glue, Dust, Silica, Fumes)', type: 'textarea', full: true },
+                    { id: 'biological', label: 'Biological Hazards (Mold, Biohazards, Insects, Bloodborne)', type: 'textarea', full: true },
+                    { id: 'psychosocial', label: 'Psychosocial Hazards (Working Alone, Fatigue, Stress, Violence/Harassment)', type: 'textarea', full: true },
+                    { id: 'controls', label: 'Hierarchy of Controls (Engineering, Administrative, PPE) & Residual Risk', type: 'textarea', full: true }
+                ],
+                sigs: [{ id: 'preparer', label: 'Prepared By (Supervisor / Owner) Signature' }, { id: 'worker', label: 'Worker / H&S Rep Consultation Signature' }]
+            },
+            drill: {
+                col: 'drills', badge: 'DRILL', color: 'bg-red-200 text-red-900',
+                title: 'Emergency Drill Report', sub: 'Alberta SECOR Element 7 (Annual ERP Test)',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
+                    { id: 'date', label: 'Drill Date', type: 'date' }, { id: 'drillType', label: 'Drill Type', type: 'select', opts: ['Site Evacuation / Fire Drill', 'Fall Arrest / MEWP Rescue Drill', 'Medical Emergency / First Aid Drill', 'Electrical Contact / Spill Drill'] },
+                    { id: 'duration', label: 'Total Evacuation / Response Time (Minutes)' }, { id: 'participants', label: 'Participants Present (Names)', full: true },
+                    { id: 'summary', label: 'Scenario & What Went Well', type: 'textarea', full: true },
+                    { id: 'deficiencies', label: 'Deficiencies Identified & Corrective Actions (Owner & Due Date)', type: 'textarea', full: true }
+                ],
+                sigs: [{ id: 'lead', label: 'Drill Coordinator / Supervisor Signature' }]
+            },
+            maintenance: {
+                col: 'maintenances', badge: 'MAINT', color: 'bg-stone-200 text-stone-800',
+                title: 'Preventative Maintenance & Calibration Log', sub: 'Alberta SECOR Element 6',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Equipment / Vehicle / Meter Name', req: true },
+                    { id: 'siteAddress', label: 'Site / Shop Address', full: true },
+                    { id: 'assetId', label: 'Serial # / Unit # / Asset ID' },
+                    { id: 'category', label: 'Asset Category', type: 'select', opts: ['Electrical Test Meter (Calibration)', 'Company Vehicle / Van', 'MEWP / Lift', 'Fall Protection / Harness / SRL', 'Power Tools / Cords / GFCI'] },
+                    { id: 'serviceDate', label: 'Date of Service / Calibration', type: 'date' }, { id: 'nextDue', label: 'Next Service / Calibration Due Date', type: 'date' },
+                    { id: 'vendor', label: 'Serviced / Calibrated By (Vendor or Technician)' },
+                    { id: 'details', label: 'Work Performed / Parts Replaced / Calibration Certificate #', type: 'textarea', full: true }
+                ],
+                sigs: [{ id: 'tech', label: 'Technician / Supervisor Verification Signature' }]
+            },
+            action_plan: {
+                col: 'action_plans', badge: 'SECOR PLAN', color: 'bg-violet-100 text-violet-800',
+                title: 'Corrective Action Log & SECOR Action Plan', sub: 'Alberta SECOR Element 10 (SMART Goals)',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Audit Year / Source', req: true },
+                    { id: 'siteAddress', label: 'Site / Office Address', full: true },
+                    { id: 'source', label: 'Source of Action', type: 'select', opts: ['Annual SECOR Action Plan (SMART Goal)', 'Worksite / Equipment Inspection', 'Incident Investigation', 'Safety Meeting / Worker Suggestion'] },
+                    { id: 'deficiency', label: 'Deficiency / Area for Improvement Identified', type: 'textarea', full: true },
+                    { id: 'action', label: 'Specific Corrective Action / SMART Goal', type: 'textarea', full: true },
+                    { id: 'owner', label: 'Person Responsible' }, { id: 'dueDate', label: 'Target Completion Date', type: 'date' },
+                    { id: 'status', label: 'Current Status', type: 'select', opts: ['Open / In Progress', 'Completed — Verified'] },
+                    { id: 'completedDate', label: 'Actual Completion Date', type: 'date' }
+                ],
+                sigs: [{ id: 'owner', label: 'Responsible Person Signature' }, { id: 'manager', label: 'Management / Owner Verification Signature' }]
+            },
+            discipline: {
+                col: 'disciplines', badge: 'DISCIPLINE', color: 'bg-zinc-200 text-zinc-900',
+                title: 'Discipline / Refusal of Unsafe Work Record', sub: 'Alberta OHS / SECOR Enforcement',
+                fields: [
+                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
+                    { id: 'siteAddress', label: 'Site Address', full: true },
+                    { id: 'recordType', label: 'Record Type', type: 'select', opts: ['Verbal Warning (Safety Rule Violation)', 'Written Warning (Safety Rule Violation)', 'Suspension / Termination', 'Formal Refusal of Unsafe Work (Alberta OHS s. 17)'] },
+                    { id: 'date', label: 'Date', type: 'date' }, { id: 'workerName', label: 'Worker Name', req: true },
+                    { id: 'details', label: 'Factual Description of Rule Violation OR Unsafe Condition Refused', type: 'textarea', full: true },
+                    { id: 'resolution', label: 'Corrective Action, Investigation Findings & Resolution', type: 'textarea', full: true }
+                ],
+                sigs: [{ id: 'worker', label: 'Worker Signature (Acknowledging Receipt)' }, { id: 'supervisor', label: 'Supervisor / Employer Signature' }]
             }
         };
 
@@ -659,7 +786,6 @@
             html += `</section>`;
             body.innerHTML = html;
 
-            // Clear old dynamic pads and init fresh ones
             Object.keys(pads).forEach(k => { if (k.startsWith('dyn-sig-')) delete pads[k]; });
             setTimeout(() => {
                 def.sigs.forEach(s => initPad(`dyn-sig-${s.id}`));
@@ -742,7 +868,8 @@
         document.getElementById('dyn-email-link').addEventListener('click', function() {
             const def = FORM_DEFS[activeDynKey], d = getDynamicData();
             const proj = d.fields.project || d.fields.name || 'Site';
-            this.href = `mailto:?subject=${encodeURIComponent(`${def.title} - ${proj} - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached safety document.\n\n[Attach downloaded PDF manually]")}`;
+            const addr = d.fields.siteAddress ? ` (${d.fields.siteAddress})` : '';
+            this.href = `mailto:?subject=${encodeURIComponent(`${def.title} - ${proj}${addr} - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached safety document.\n\n[Attach downloaded PDF manually]")}`;
         });
 
         // --- Offline, Toast, Auth, Clock ---
@@ -810,7 +937,7 @@
             const t = document.getElementById('header-title'), s = document.getElementById('header-subtitle');
             if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; if (v === 'flha_new') resetFlha(); }
             else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Default Site & Company Info'; }
-            else if (v === 'history') { document.getElementById('view-history').classList.remove('hidden'); t.innerText = 'Saved Forms'; s.innerText = 'All 14 Safety Document Types'; loadHistory(); }
+            else if (v === 'history') { document.getElementById('view-history').classList.remove('hidden'); t.innerText = 'Saved Forms'; s.innerText = 'All 21 Safety Document Types'; loadHistory(); }
         };
 
         function resetFlha() {
@@ -862,7 +989,7 @@
         window.saveDraft = (b) => writeDoc('flhas', 'doc-id', 'FLHA', 'draft', getFlhaData(), b, 'Save Draft');
         window.submitForm = (b) => { if (!v('project-name')) return showToast("Enter Project Name", true); if (confirm("Submit FLHA?")) writeDoc('flhas', 'doc-id', 'FLHA', 'completed', getFlhaData(), b, 'Submit Document'); };
 
-        // --- Unified History Across All 14 Forms ---
+        // --- Unified History Across All 21 Forms ---
         async function loadHistory() {
             if (!currentUser) return;
             const listEl = document.getElementById('history-list'), loading = document.getElementById('history-loading');
@@ -880,7 +1007,8 @@
                     const stColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
                     const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
                     const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
-                    listEl.insertAdjacentHTML('beforeend', `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-gray-800">${title}</div><div class="text-xs text-gray-500">Updated: ${dt}</div><div class="flex space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span></div></div><button class="bg-blue-600 text-white px-3 py-1 rounded text-sm" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button></div>`);
+                    const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
+                    listEl.insertAdjacentHTML('beforeend', `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}<div class="text-xs text-gray-500">Updated: ${dt}</div><div class="flex space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span></div></div><button class="bg-blue-600 text-white px-3 py-1 rounded text-sm" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button></div>`);
                 });
             } catch (e) { loading.innerText = "Error: " + e.message; }
         }
@@ -917,8 +1045,8 @@
             doc.save(filename);
         }
 
-        window.generatePDF = () => { const f = getFlhaData(); simplePdf("Field Level Hazard Assessment (FLHA)", [["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`], ["Address / Location", `${f.details.address} / ${f.details.location}`], ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`], ["Work Description", f.details.description], ["Identified Hazards", f.hazards.join(", ") || "None"], ["Risk Matrix", f.risks.map(r => `${r.task}: ${r.hazard} (Rank ${r.sev*r.prob}) -> ${r.control}`).join("\n") || "None"], ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]], [{ label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig }, ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))], "FLHA_Report.pdf"); };
-        document.getElementById('email-link').addEventListener('click', function() { this.href = `mailto:?subject=${encodeURIComponent(`FLHA Report - ${v('project-name')} - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached FLHA report.\n\n[Attach downloaded PDF manually]")}`; });
+        window.generatePDF = () => { const f = getFlhaData(); simplePdf("Field Level Hazard Assessment (FLHA)", [["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`], ["Site Address", f.details.address || "N/A"], ["Task Location", f.details.location || "N/A"], ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`], ["Work Description", f.details.description], ["Identified Hazards", f.hazards.join(", ") || "None"], ["Risk Matrix", f.risks.map(r => `${r.task}: ${r.hazard} (Rank ${r.sev*r.prob}) -> ${r.control}`).join("\n") || "None"], ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]], [{ label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig }, ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))], "FLHA_Report.pdf"); };
+        document.getElementById('email-link').addEventListener('click', function() { this.href = `mailto:?subject=${encodeURIComponent(`FLHA Report - ${v('project-name')} (${v('site-address')}) - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached FLHA report.\n\n[Attach downloaded PDF manually]")}`; });
     </script>
 
     <!-- Register Service Worker -->
