@@ -71,6 +71,9 @@
                 <button onclick="toggleSidebar()" class="text-2xl focus:outline-none">&times;</button>
             </div>
             <div class="flex-1 overflow-y-auto py-3 px-3 space-y-1 text-sm">
+                <button onclick="switchView('dashboard')" class="flex items-center w-full p-2 text-blue-900 bg-blue-50 hover:bg-blue-100 rounded text-left font-bold">
+                    <span class="mr-3">🏠</span> Dashboard
+                </button>
                 <button onclick="switchView('profile')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium">
                     <span class="mr-3">🏢</span> Company Profile
                 </button>
@@ -124,9 +127,9 @@
             <div class="max-w-3xl mx-auto flex items-center justify-between">
                 <div class="flex items-center">
                     <button onclick="toggleSidebar()" class="mr-4 text-2xl focus:outline-none">☰</button>
-                    <div>
-                        <h1 id="header-title" class="text-xl font-bold">Digital FLHA</h1>
-                        <p id="header-subtitle" class="text-xs text-blue-200">Field Level Hazard Assessment</p>
+                    <div class="cursor-pointer" onclick="switchView('dashboard')">
+                        <h1 id="header-title" class="text-xl font-bold">Safety Dashboard</h1>
+                        <p id="header-subtitle" class="text-xs text-blue-200">Silver Plains Electric Safety Docs</p>
                     </div>
                 </div>
                 <div class="text-right text-xs">
@@ -139,9 +142,84 @@
         <main class="max-w-3xl mx-auto p-4 space-y-6">
 
             <!-- ========================================================= -->
+            <!-- VIEW 0: DASHBOARD (DEFAULT LANDING VIEW)                  -->
+            <!-- ========================================================= -->
+            <div id="view-dashboard" class="space-y-6">
+                <!-- Company Banner -->
+                <section class="bg-gradient-to-r from-blue-900 to-blue-800 text-white p-5 rounded-xl shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Safety Portal</p>
+                        <h2 id="dash-company-name" class="text-2xl font-bold mt-0.5">Silver Plains Electric</h2>
+                        <p id="dash-company-sub" class="text-xs text-blue-200 mt-1">Alberta OHS & SECOR Compliance</p>
+                    </div>
+                    <button onclick="switchView('profile')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2 rounded-lg border border-white/20 self-start sm:self-center">
+                        🏢 Edit Company Profile
+                    </button>
+                </section>
+
+                <!-- Live Stats -->
+                <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-blue-600">
+                        <div class="text-xs font-bold text-gray-400 uppercase">Total Forms</div>
+                        <div id="stat-total" class="text-2xl font-bold text-gray-800 mt-1">—</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-green-600">
+                        <div class="text-xs font-bold text-gray-400 uppercase">Completed</div>
+                        <div id="stat-completed" class="text-2xl font-bold text-green-700 mt-1">—</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                        <div class="text-xs font-bold text-gray-400 uppercase">Drafts</div>
+                        <div id="stat-drafts" class="text-2xl font-bold text-yellow-600 mt-1">—</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-600">
+                        <div class="text-xs font-bold text-gray-400 uppercase">Today</div>
+                        <div id="stat-today" class="text-2xl font-bold text-purple-700 mt-1">—</div>
+                    </div>
+                </section>
+
+                <!-- Quick Launch -->
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <div class="flex items-center justify-between mb-3 border-b pb-2">
+                        <h3 class="text-base font-bold text-gray-800">Quick Start a Form</h3>
+                        <button onclick="toggleSidebar()" class="text-xs font-bold text-blue-600 hover:underline">All 21 Forms →</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                        <button onclick="switchView('flha_new')" class="p-3 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg font-semibold text-left border border-blue-100 transition">
+                            <div class="text-xl mb-1">📋</div>New FLHA
+                        </button>
+                        <button onclick="openDynamicForm('mewp')" class="p-3 bg-purple-50 hover:bg-purple-100 text-purple-900 rounded-lg font-semibold text-left border border-purple-100 transition">
+                            <div class="text-xl mb-1">🏗️</div>MEWP Insp.
+                        </button>
+                        <button onclick="openDynamicForm('harness')" class="p-3 bg-orange-50 hover:bg-orange-100 text-orange-900 rounded-lg font-semibold text-left border border-orange-100 transition">
+                            <div class="text-xl mb-1">🦺</div>Harness Insp.
+                        </button>
+                        <button onclick="openDynamicForm('tailgate')" class="p-3 bg-sky-50 hover:bg-sky-100 text-sky-900 rounded-lg font-semibold text-left border border-sky-100 transition">
+                            <div class="text-xl mb-1">🗣️</div>Tailgate Mtg
+                        </button>
+                        <button onclick="openDynamicForm('loto')" class="p-3 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg font-semibold text-left border border-amber-100 transition">
+                            <div class="text-xl mb-1">🔒</div>LOTO Log
+                        </button>
+                        <button onclick="openDynamicForm('incident')" class="p-3 bg-red-50 hover:bg-red-100 text-red-900 rounded-lg font-semibold text-left border border-red-100 transition">
+                            <div class="text-xl mb-1">🚨</div>Incident Rpt
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Recent Activity -->
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <div class="flex items-center justify-between mb-3 border-b pb-2">
+                        <h3 class="text-base font-bold text-gray-800">Recent Forms</h3>
+                        <button onclick="switchView('history')" class="text-xs font-bold text-blue-600 hover:underline">View All →</button>
+                    </div>
+                    <div id="dash-recent-loading" class="text-center text-gray-400 text-sm py-4">Loading recent activity...</div>
+                    <div id="dash-recent-list" class="space-y-2"></div>
+                </section>
+            </div>
+
+            <!-- ========================================================= -->
             <!-- VIEW 1: FLHA FORM                                         -->
             <!-- ========================================================= -->
-            <div id="view-flha">
+            <div id="view-flha" class="hidden">
                 <div id="form-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 hidden">Draft Mode</div>
                 <section class="bg-white p-4 rounded-lg shadow-sm">
                     <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Job Details</h2>
@@ -360,14 +438,30 @@
             <div id="view-profile" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
                     <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Company Profile</h2>
-                    <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Silver Plains Electric">
-                    <textarea id="profile-address" class="w-full p-2 border rounded bg-gray-50" rows="3" placeholder="Company Address"></textarea>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <input type="email" id="profile-email" class="w-full p-2 border rounded bg-gray-50" placeholder="admin@company.com">
-                        <input type="tel" id="profile-phone" class="w-full p-2 border rounded bg-gray-50" placeholder="(555) 123-4567">
+                    <p class="text-xs text-gray-500">Saved to your account and automatically pre-filled on new safety forms.</p>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Name</label>
+                        <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Silver Plains Electric">
                     </div>
-                    <input type="text" id="profile-manager" class="w-full p-2 border rounded bg-gray-50" placeholder="Safety Manager Name">
-                    <button onclick="saveProfile()" class="w-full bg-blue-900 text-white py-3 rounded font-bold hover:bg-blue-800">Save Profile</button>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Default Site / Office Address</label>
+                        <textarea id="profile-address" class="w-full p-2 border rounded bg-gray-50" rows="2" placeholder="Company or Default Site Address"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Contact Email</label>
+                            <input type="email" id="profile-email" class="w-full p-2 border rounded bg-gray-50" placeholder="admin@company.com">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Phone Number</label>
+                            <input type="tel" id="profile-phone" class="w-full p-2 border rounded bg-gray-50" placeholder="(555) 123-4567">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Safety Manager Name</label>
+                        <input type="text" id="profile-manager" class="w-full p-2 border rounded bg-gray-50" placeholder="Safety Manager Name">
+                    </div>
+                    <button onclick="saveProfile(this)" class="w-full bg-blue-900 text-white py-3 rounded font-bold hover:bg-blue-800 transition">Save Profile</button>
                 </section>
             </div>
 
@@ -395,6 +489,7 @@
         const appId = 'flha-app-v1';
         let currentUser = null;
         let activeDynKey = null;
+        let userProfile = {};
 
         // =====================================================================
         // ALL 20 DYNAMIC FORM DEFINITIONS (EVERY FORM INCLUDES SITE ADDRESS)
@@ -617,7 +712,6 @@
                 ],
                 sigs: [{ id: 'firstAider', label: 'First Aider Signature' }, { id: 'worker', label: 'Injured Worker Signature' }]
             },
-            // --- 7 NEW SECOR OPERATIONAL FORMS ---
             orientation: {
                 col: 'orientations', badge: 'ORIENTATION', color: 'bg-lime-100 text-lime-800',
                 title: 'Employee / Subcontractor / Visitor Orientation', sub: 'Alberta SECOR Element 5',
@@ -724,13 +818,153 @@
             }
         };
 
+        // --- Company Profile Persistence (Firestore + LocalStorage) ---
+        function applyProfileToUI(p) {
+            userProfile = p || {};
+            document.getElementById('profile-company').value = userProfile.company || '';
+            document.getElementById('profile-address').value = userProfile.address || '';
+            document.getElementById('profile-email').value = userProfile.email || '';
+            document.getElementById('profile-phone').value = userProfile.phone || '';
+            document.getElementById('profile-manager').value = userProfile.manager || '';
+
+            document.getElementById('dash-company-name').innerText = userProfile.company || 'Silver Plains Electric';
+            document.getElementById('dash-company-sub').innerText = userProfile.manager
+                ? `Safety Manager: ${userProfile.manager}`
+                : 'Alberta OHS & SECOR Compliance';
+        }
+
+        async function loadProfile() {
+            if (!currentUser) return;
+            const cacheKey = `profile_${currentUser.uid}`;
+            try {
+                const cached = localStorage.getItem(cacheKey);
+                if (cached) applyProfileToUI(JSON.parse(cached));
+            } catch (_) {}
+
+            try {
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'company'));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                    applyProfileToUI(data);
+                }
+            } catch (e) {
+                console.error("Profile load error:", e);
+            }
+        }
+
+        window.saveProfile = async function(btnEl) {
+            if (!currentUser) return showToast("Please login first.", true);
+            const orig = btnEl ? btnEl.innerText : "Save Profile";
+            if (btnEl) btnEl.innerText = "Saving...";
+
+            const data = {
+                company: v('profile-company'),
+                address: v('profile-address'),
+                email: v('profile-email'),
+                phone: v('profile-phone'),
+                manager: v('profile-manager'),
+                updatedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem(`profile_${currentUser.uid}`, JSON.stringify(data));
+            applyProfileToUI(data);
+
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'company');
+            try {
+                if (!navigator.onLine) {
+                    setDoc(ref, data, { merge: true }).catch(console.error);
+                    showToast("Profile saved offline! Will sync when online.");
+                } else {
+                    await setDoc(ref, data, { merge: true });
+                    showToast("Company Profile Saved!");
+                }
+                switchView('dashboard');
+            } catch (e) {
+                console.error(e);
+                showToast("Error saving profile: " + e.message, true);
+            } finally {
+                if (btnEl) btnEl.innerText = orig;
+            }
+        };
+
+        // --- Fetch All Forms (Shared by Dashboard & History) ---
+        async function fetchAllSavedForms() {
+            const sources = [
+                { key: 'flha', col: 'flhas', badge: 'FLHA', color: 'bg-blue-100 text-blue-800' },
+                ...Object.entries(FORM_DEFS).map(([key, d]) => ({ key, col: d.col, badge: d.badge, color: d.color }))
+            ];
+            const snaps = await Promise.all(
+                sources.map(s => getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, s.col), orderBy("updatedAt", "desc"))))
+            );
+            const all = [];
+            snaps.forEach((snap, idx) => snap.forEach(docS => all.push({ id: docS.id, ...sources[idx], ...docS.data() })));
+            all.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+            return all;
+        }
+
+        async function loadDashboard() {
+            if (!currentUser) return;
+            const listEl = document.getElementById('dash-recent-list');
+            const loading = document.getElementById('dash-recent-loading');
+            listEl.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            try {
+                const all = await fetchAllSavedForms();
+                loading.classList.add('hidden');
+
+                const todayStr = new Date().toLocaleDateString();
+                let completed = 0, drafts = 0, today = 0;
+                all.forEach(d => {
+                    if (d.status === 'completed') completed++; else drafts++;
+                    if (d.updatedAt && new Date(d.updatedAt.seconds * 1000).toLocaleDateString() === todayStr) today++;
+                });
+
+                document.getElementById('stat-total').innerText = all.length;
+                document.getElementById('stat-completed').innerText = completed;
+                document.getElementById('stat-drafts').innerText = drafts;
+                document.getElementById('stat-today').innerText = today;
+
+                if (!all.length) {
+                    listEl.innerHTML = '<div class="text-center text-gray-400 text-sm py-3">No forms saved yet. Tap a button above to start!</div>';
+                    return;
+                }
+
+                all.slice(0, 5).forEach(d => {
+                    const stColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+                    const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
+                    const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
+                    const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
+                    listEl.insertAdjacentHTML('beforeend', `
+                        <div class="bg-gray-50 p-3 rounded border flex justify-between items-center">
+                            <div>
+                                <div class="font-bold text-sm text-gray-800">${title}</div>
+                                ${addr ? `<div class="text-xs text-gray-500">${addr}</div>` : ''}
+                                <div class="flex items-center space-x-2 mt-1">
+                                    <span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span>
+                                    <span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span>
+                                    <span class="text-xs text-gray-400">${dt}</span>
+                                </div>
+                            </div>
+                            <button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">
+                                ${d.status === 'completed' ? 'View' : 'Edit'}
+                            </button>
+                        </div>
+                    `);
+                });
+            } catch (e) {
+                loading.innerText = "Error loading dashboard: " + e.message;
+            }
+        }
+
         // --- Dynamic Form Renderer ---
         window.openDynamicForm = function(key, savedDocId = null, savedData = null, savedStatus = null) {
             activeDynKey = key;
             const def = FORM_DEFS[key];
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
-            ['view-flha', 'view-dynamic', 'view-profile', 'view-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('view-dynamic').classList.remove('hidden');
 
             document.getElementById('header-title').innerText = def.title;
@@ -789,10 +1023,11 @@
             Object.keys(pads).forEach(k => { if (k.startsWith('dyn-sig-')) delete pads[k]; });
             setTimeout(() => {
                 def.sigs.forEach(s => initPad(`dyn-sig-${s.id}`));
-                if (savedData) populateDynamicData(def, savedData);
-                else {
-                    const comp = document.getElementById('profile-company').value;
-                    if (comp && document.getElementById('dyn-f-company')) document.getElementById('dyn-f-company').value = comp;
+                if (savedData) {
+                    populateDynamicData(def, savedData);
+                } else {
+                    if (userProfile.company && document.getElementById('dyn-f-company')) document.getElementById('dyn-f-company').value = userProfile.company;
+                    if (userProfile.address && document.getElementById('dyn-f-siteAddress')) document.getElementById('dyn-f-siteAddress').value = userProfile.address;
                 }
             }, 60);
         };
@@ -889,10 +1124,17 @@
         }
 
         const authContainer = document.getElementById('auth-container'), appContent = document.getElementById('app-content'), emailInput = document.getElementById('auth-email'), passInput = document.getElementById('auth-password'), errorDiv = document.getElementById('auth-error');
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             currentUser = user;
-            if (user) { authContainer.style.display = 'none'; appContent.style.display = 'block'; setTimeout(() => initPad('sig-supervisor'), 200); }
-            else { appContent.style.display = 'none'; authContainer.style.display = 'flex'; }
+            if (user) {
+                authContainer.style.display = 'none';
+                appContent.style.display = 'block';
+                await loadProfile();
+                switchView('dashboard');
+            } else {
+                appContent.style.display = 'none';
+                authContainer.style.display = 'flex';
+            }
         });
         document.getElementById('btn-signin').addEventListener('click', async () => { try { errorDiv.classList.add('hidden'); await signInWithEmailAndPassword(auth, emailInput.value, passInput.value); } catch (e) { showError(e.message); } });
         document.getElementById('btn-signup').addEventListener('click', async () => { try { errorDiv.classList.add('hidden'); await createUserWithEmailAndPassword(auth, emailInput.value, passInput.value); } catch (e) { showError(e.message); } });
@@ -933,18 +1175,33 @@
         window.switchView = function(v) {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
-            ['view-flha', 'view-dynamic', 'view-profile', 'view-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const t = document.getElementById('header-title'), s = document.getElementById('header-subtitle');
-            if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; if (v === 'flha_new') resetFlha(); }
-            else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Default Site & Company Info'; }
-            else if (v === 'history') { document.getElementById('view-history').classList.remove('hidden'); t.innerText = 'Saved Forms'; s.innerText = 'All 21 Safety Document Types'; loadHistory(); }
+            if (v === 'dashboard') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                t.innerText = 'Safety Dashboard'; s.innerText = userProfile.company || 'Silver Plains Electric';
+                loadDashboard();
+            } else if (v === 'flha' || v === 'flha_new') {
+                document.getElementById('view-flha').classList.remove('hidden');
+                t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment';
+                setTimeout(() => initPad('sig-supervisor'), 60);
+                if (v === 'flha_new') resetFlha();
+            } else if (v === 'profile') {
+                document.getElementById('view-profile').classList.remove('hidden');
+                t.innerText = 'Company Profile'; s.innerText = 'Default Site & Company Info';
+            } else if (v === 'history') {
+                document.getElementById('view-history').classList.remove('hidden');
+                t.innerText = 'Saved Forms'; s.innerText = 'All 21 Safety Document Types';
+                loadHistory();
+            }
         };
 
         function resetFlha() {
             document.getElementById('doc-id').value = ''; document.getElementById('form-status-bar').classList.add('hidden');
             document.querySelectorAll('#view-flha input[type="text"], #view-flha textarea').forEach(e => e.value = '');
             document.querySelectorAll('#view-flha input[type="checkbox"], #view-flha input[type="radio"]').forEach(e => e.checked = false);
-            const comp = document.getElementById('profile-company').value; if (comp) document.getElementById('company-name').value = comp;
+            if (userProfile.company) document.getElementById('company-name').value = userProfile.company;
+            if (userProfile.address) document.getElementById('site-address').value = userProfile.address;
             document.getElementById('risk-rows-container').innerHTML = ''; addRiskRow();
             document.getElementById('other-hazards-list').innerHTML = ''; addOtherHazardField();
             document.getElementById('other-ppe-list').innerHTML = ''; addPPEField();
@@ -953,7 +1210,6 @@
             addWorkerSignature();
             document.getElementById('ts-supervisor').innerText = '';
         }
-        window.saveProfile = () => { showToast("Company Profile Saved!"); switchView('flha'); };
 
         async function writeDoc(colName, docIdEl, formType, status, dataObj, btnEl, orig) {
             if (!currentUser) { showToast("Please login first.", true); return false; }
@@ -967,7 +1223,7 @@
             try {
                 if (!navigator.onLine) { setDoc(docRef, payload, { merge: true }).catch(console.error); showToast(`${formType} saved offline! Will sync when online.`); }
                 else { await setDoc(docRef, payload, { merge: true }); showToast(`${formType} ${status === 'completed' ? 'Submitted' : 'Draft Saved'}!`); }
-                if (status === 'completed') setTimeout(() => switchView('history'), 900);
+                if (status === 'completed') setTimeout(() => switchView('dashboard'), 900);
                 return true;
             } catch (e) { console.error(e); showToast("Error: " + e.message, true); return false; }
             finally { if (btnEl) btnEl.innerText = orig; }
@@ -994,13 +1250,9 @@
             if (!currentUser) return;
             const listEl = document.getElementById('history-list'), loading = document.getElementById('history-loading');
             listEl.innerHTML = ''; loading.classList.remove('hidden');
-            const sources = [{ key: 'flha', col: 'flhas', badge: 'FLHA', color: 'bg-blue-100 text-blue-800' }, ...Object.entries(FORM_DEFS).map(([key, d]) => ({ key, col: d.col, badge: d.badge, color: d.color }))];
             try {
-                const snaps = await Promise.all(sources.map(s => getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, s.col), orderBy("updatedAt", "desc")))));
+                const all = await fetchAllSavedForms();
                 loading.classList.add('hidden');
-                const all = [];
-                snaps.forEach((snap, idx) => snap.forEach(docS => all.push({ id: docS.id, ...sources[idx], ...docS.data() })));
-                all.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
                 if (!all.length) { listEl.innerHTML = '<div class="text-center text-gray-500">No saved forms found.</div>'; return; }
 
                 all.forEach(d => {
