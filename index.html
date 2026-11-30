@@ -359,10 +359,48 @@
                     </div>
                 </form>
 
+                <!-- Dynamic Risk Assessment Matrix + Reference Graphic -->
                 <section class="bg-white p-4 rounded-lg shadow-sm mt-6">
                     <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Risk Assessment Matrix</h2>
                     <div id="risk-rows-container" class="space-y-4"></div>
                     <button onclick="addRiskRow()" class="mt-4 w-full py-3 bg-blue-100 text-blue-800 font-semibold rounded-lg hover:bg-blue-200 flex justify-center items-center"><span class="text-xl mr-2">+</span> Add Hazard Row</button>
+
+                    <!-- Reinstated Risk Assessment Matrix Reference Graphic -->
+                    <div class="mt-8 border-t border-gray-200 pt-6">
+                        <h3 class="text-sm font-bold text-gray-700 mb-3 text-center uppercase tracking-wide">Risk Assessment Matrix Reference</h3>
+                        <div class="overflow-hidden rounded-lg border border-gray-300 shadow-sm">
+                            <table class="w-full text-center text-xs md:text-sm border-collapse bg-white">
+                                <thead>
+                                    <tr>
+                                        <th class="p-3 bg-gray-100 border-b border-r border-gray-300 text-gray-500 font-bold">Probability <br/><span class="text-xs font-normal lowercase">vs Severity</span></th>
+                                        <th class="p-3 bg-gray-50 border-b border-gray-200 font-semibold">Low Severity (1)<br/><span class="text-xs font-normal text-gray-500">Minor</span></th>
+                                        <th class="p-3 bg-gray-50 border-b border-gray-200 font-semibold">Medium Severity (2)<br/><span class="text-xs font-normal text-gray-500">Serious</span></th>
+                                        <th class="p-3 bg-gray-50 border-b border-gray-200 font-semibold">High Severity (3)<br/><span class="text-xs font-normal text-gray-500">Imminent</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th class="p-3 bg-gray-100 border-r border-gray-200 font-semibold text-left">Low Probability (1)<br/><span class="text-xs font-normal text-gray-500">Remote</span></th>
+                                        <td class="p-3 border border-gray-100 bg-green-100 text-green-800 font-bold">1 (Very Low Risk)</td>
+                                        <td class="p-3 border border-gray-100 bg-yellow-200 text-yellow-800 font-bold">2 (Low Risk)</td>
+                                        <td class="p-3 border border-gray-100 bg-orange-200 text-orange-800 font-bold">3 (Medium Risk)</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="p-3 bg-gray-50 border-r border-gray-200 font-semibold text-left">Medium Probability (2)<br/><span class="text-xs font-normal text-gray-500">Reasonable</span></th>
+                                        <td class="p-3 border border-gray-100 bg-yellow-200 text-yellow-800 font-bold">2 (Low Risk)</td>
+                                        <td class="p-3 border border-gray-100 bg-orange-500 text-white font-bold">4 (High Risk)</td>
+                                        <td class="p-3 border border-gray-100 bg-orange-500 text-white font-bold">6 (High Risk)</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="p-3 bg-gray-50 border-r border-gray-200 font-semibold text-left">High Probability (3)<br/><span class="text-xs font-normal text-gray-500">Probable</span></th>
+                                        <td class="p-3 border border-gray-100 bg-orange-200 text-orange-800 font-bold">3 (Medium Risk)</td>
+                                        <td class="p-3 border border-gray-100 bg-orange-500 text-white font-bold">6 (High Risk)</td>
+                                        <td class="p-3 border border-gray-100 bg-red-800 text-white font-bold">9 (Immediately Dangerous)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- FLHA Photo Attachments -->
@@ -529,12 +567,25 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 6: COMPANY PROFILE                                   -->
+            <!-- VIEW 6: COMPANY PROFILE (WITH CUSTOM LOGO UPLOAD)         -->
             <!-- ========================================================= -->
             <div id="view-profile" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
                     <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Company Profile</h2>
-                    <p class="text-xs text-gray-500">Saved to your account. Company Name auto-fills on new forms (Site Address stays blank).</p>
+                    <p class="text-xs text-gray-500">Saved to your account. Company Name auto-fills on new forms (Site Address stays blank) and your Company Logo appears on every exported PDF.</p>
+
+                    <!-- Company Logo Upload -->
+                    <div class="p-3 bg-gray-50 border rounded-lg space-y-3">
+                        <label class="block text-xs font-bold text-gray-500 uppercase">Company Logo (Appears on all PDFs)</label>
+                        <div class="flex items-center space-x-4">
+                            <img id="profile-logo-preview" src="./icon.png" alt="Company Logo" class="h-16 w-16 object-contain rounded border bg-white p-1">
+                            <div class="flex-1 space-y-2">
+                                <input type="file" id="profile-logo-input" accept="image/*" onchange="handleLogoUpload(event)" class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-800 hover:file:bg-blue-200">
+                                <button type="button" id="btn-remove-logo" onclick="clearCustomLogo()" class="hidden text-xs text-red-600 font-bold hover:underline">Remove Custom Logo (Use Default)</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Name</label>
                         <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Silver Plains Electric">
@@ -592,21 +643,61 @@
         let cachedHistory = [];
         let flhaPhotos = [];
         let dynPhotos = [];
+        let defaultIconDataUrl = null;
         let cachedLogoDataUrl = null;
 
-        // Preload Company Logo (./icon.png) for PDF Header
-        function preloadLogo() {
+        // Preload Default App Icon (./icon.png) as Fallback PDF Logo
+        function preloadDefaultIcon() {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
                 const c = document.createElement('canvas');
                 c.width = img.width; c.height = img.height;
                 c.getContext('2d').drawImage(img, 0, 0);
-                try { cachedLogoDataUrl = c.toDataURL('image/png'); } catch (_) {}
+                try {
+                    defaultIconDataUrl = c.toDataURL('image/png');
+                    if (!userProfile.logo) cachedLogoDataUrl = defaultIconDataUrl;
+                } catch (_) {}
             };
             img.src = './icon.png';
         }
-        preloadLogo();
+        preloadDefaultIcon();
+
+        // Custom Company Logo Upload
+        window.handleLogoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 300;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = c.toDataURL('image/png');
+                    userProfile.logo = dataUrl;
+                    cachedLogoDataUrl = dataUrl;
+                    document.getElementById('profile-logo-preview').src = dataUrl;
+                    document.getElementById('btn-remove-logo').classList.remove('hidden');
+                    showToast("Logo ready! Click 'Save Profile' to keep it.");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        window.clearCustomLogo = function() {
+            userProfile.logo = '';
+            cachedLogoDataUrl = defaultIconDataUrl;
+            document.getElementById('profile-logo-preview').src = './icon.png';
+            document.getElementById('btn-remove-logo').classList.add('hidden');
+            showToast("Reverted to default logo. Click 'Save Profile' to save.");
+        };
 
         // =====================================================================
         // ALL 20 DYNAMIC FORM DEFINITIONS
@@ -634,19 +725,17 @@
             discipline: { col: 'disciplines', badge: 'DISCIPLINE', color: 'bg-zinc-200 text-zinc-900', title: 'Discipline / Refusal of Unsafe Work Record', sub: 'Alberta OHS / SECOR Enforcement', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'recordType', label: 'Record Type', type: 'select', opts: ['Verbal Warning (Safety Rule Violation)', 'Written Warning (Safety Rule Violation)', 'Suspension / Termination', 'Formal Refusal of Unsafe Work (Alberta OHS s. 17)'] }, { id: 'date', label: 'Date', type: 'date' }, { id: 'workerName', label: 'Worker Name', req: true }, { id: 'details', label: 'Factual Description', type: 'textarea', full: true }, { id: 'resolution', label: 'Corrective Action & Resolution', type: 'textarea', full: true }], sigs: [{ id: 'worker', label: 'Worker Signature' }, { id: 'supervisor', label: 'Supervisor / Employer Signature' }] }
         };
 
-        // Populate History Type Filter Dropdown
         const typeFilterEl = document.getElementById('hist-type-filter');
         typeFilterEl.insertAdjacentHTML('beforeend', `<option value="FLHA">FLHA</option>` + Object.values(FORM_DEFS).map(d => `<option value="${d.badge}">${d.badge}</option>`).join(''));
 
         // =====================================================================
-        // PHOTO ATTACHMENTS (COMPRESSED FOR FIRESTORE & EMBEDDED IN PDF)
+        // PHOTO ATTACHMENTS
         // =====================================================================
         window.handlePhotoUpload = function(event, target) {
             const file = event.target.files[0];
             if (!file) return;
             const list = target === 'flha' ? flhaPhotos : dynPhotos;
             if (list.length >= 4) { showToast("Max 4 photos per form.", true); event.target.value = ''; return; }
-
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
@@ -658,8 +747,7 @@
                     const c = document.createElement('canvas');
                     c.width = w; c.height = h;
                     c.getContext('2d').drawImage(img, 0, 0, w, h);
-                    const compressed = c.toDataURL('image/jpeg', 0.65);
-                    list.push(compressed);
+                    list.push(c.toDataURL('image/jpeg', 0.65));
                     renderPhotos(target);
                 };
                 img.src = e.target.result;
@@ -669,8 +757,7 @@
         };
 
         window.removePhoto = function(target, idx) {
-            if (target === 'flha') flhaPhotos.splice(idx, 1);
-            else dynPhotos.splice(idx, 1);
+            if (target === 'flha') flhaPhotos.splice(idx, 1); else dynPhotos.splice(idx, 1);
             renderPhotos(target);
         };
 
@@ -678,11 +765,7 @@
             const list = target === 'flha' ? flhaPhotos : dynPhotos;
             const el = document.getElementById(`${target}-photos-preview`);
             if (!el) return;
-            el.innerHTML = list.map((src, i) => `
-                <div class="relative rounded overflow-hidden border bg-gray-100 h-24">
-                    <img src="${src}" class="w-full h-full object-cover">
-                    <button type="button" onclick="removePhoto('${target}', ${i})" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center">×</button>
-                </div>`).join('');
+            el.innerHTML = list.map((src, i) => `<div class="relative rounded overflow-hidden border bg-gray-100 h-24"><img src="${src}" class="w-full h-full object-cover"><button type="button" onclick="removePhoto('${target}', ${i})" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center">×</button></div>`).join('');
         }
 
         // =====================================================================
@@ -701,16 +784,14 @@
 
         function populateJobsiteDropdowns() {
             const opts = `<option value="">-- Select Saved Jobsite --</option>` + savedJobsites.map((j, i) => `<option value="${i}">${j.name} (${j.address})</option>`).join('');
-            const fSel = document.getElementById('flha-jobsite-select');
-            const dSel = document.getElementById('dyn-jobsite-select');
+            const fSel = document.getElementById('flha-jobsite-select'), dSel = document.getElementById('dyn-jobsite-select');
             if (fSel) fSel.innerHTML = opts;
             if (dSel) dSel.innerHTML = opts;
         }
 
         window.applyJobsiteToFlha = function(idx) {
             if (idx === '') return;
-            const j = savedJobsites[idx];
-            if (!j) return;
+            const j = savedJobsites[idx]; if (!j) return;
             document.getElementById('project-name').value = j.name || '';
             document.getElementById('site-address').value = j.address || '';
             if (j.emergency) document.getElementById('emergency-number').value = j.emergency;
@@ -720,8 +801,7 @@
 
         window.applyJobsiteToDyn = function(idx) {
             if (idx === '') return;
-            const j = savedJobsites[idx];
-            if (!j) return;
+            const j = savedJobsites[idx]; if (!j) return;
             if (document.getElementById('dyn-f-project')) document.getElementById('dyn-f-project').value = j.name || '';
             if (document.getElementById('dyn-f-siteAddress')) document.getElementById('dyn-f-siteAddress').value = j.address || '';
             if (j.emergency && document.getElementById('dyn-f-emsPhone')) document.getElementById('dyn-f-emsPhone').value = j.emergency;
@@ -729,40 +809,27 @@
             showToast(`Loaded jobsite: ${j.name}`);
         };
 
-        window.addJobsite = async function(btn) {
+        window.addJobsite = async function() {
             const name = v('js-name').trim(), address = v('js-address').trim();
             if (!name || !address) return showToast("Enter Jobsite Name and Site Address.", true);
             const ref = doc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'jobsites'));
             const data = { name, address, emergency: v('js-emergency').trim(), muster: v('js-muster').trim(), createdAt: new Date() };
-            if (!navigator.onLine) setDoc(ref, data).catch(console.error);
-            else await setDoc(ref, data);
+            if (!navigator.onLine) setDoc(ref, data).catch(console.error); else await setDoc(ref, data);
             ['js-name', 'js-address', 'js-emergency', 'js-muster'].forEach(id => document.getElementById(id).value = '');
-            showToast("Jobsite saved!");
-            loadJobsites();
+            showToast("Jobsite saved!"); loadJobsites();
         };
 
         window.deleteJobsite = async function(id) {
             if (!confirm("Delete this saved jobsite?")) return;
             const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'jobsites', id);
-            if (!navigator.onLine) deleteDoc(ref).catch(console.error);
-            else await deleteDoc(ref);
-            showToast("Jobsite deleted.");
-            loadJobsites();
+            if (!navigator.onLine) deleteDoc(ref).catch(console.error); else await deleteDoc(ref);
+            showToast("Jobsite deleted."); loadJobsites();
         };
 
         function renderJobsitesList() {
-            const el = document.getElementById('jobsites-list');
-            if (!el) return;
+            const el = document.getElementById('jobsites-list'); if (!el) return;
             if (!savedJobsites.length) { el.innerHTML = '<div class="text-gray-400 text-center py-3">No active jobsites saved yet.</div>'; return; }
-            el.innerHTML = savedJobsites.map(j => `
-                <div class="bg-gray-50 p-3 rounded border flex justify-between items-center">
-                    <div>
-                        <div class="font-bold text-gray-800">${j.name}</div>
-                        <div class="text-xs text-gray-600">${j.address}</div>
-                        <div class="text-xs text-gray-400">${j.emergency ? 'EMS: ' + j.emergency : ''} ${j.muster ? ' | Muster: ' + j.muster : ''}</div>
-                    </div>
-                    <button onclick="deleteJobsite('${j.id}')" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
-                </div>`).join('');
+            el.innerHTML = savedJobsites.map(j => `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-gray-800">${j.name}</div><div class="text-xs text-gray-600">${j.address}</div><div class="text-xs text-gray-400">${j.emergency ? 'EMS: ' + j.emergency : ''} ${j.muster ? ' | Muster: ' + j.muster : ''}</div></div><button onclick="deleteJobsite('${j.id}')" class="text-xs text-red-600 font-bold hover:underline">Delete</button></div>`).join('');
         }
 
         // =====================================================================
@@ -782,26 +849,16 @@
                 const snap = await getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'tickets'), orderBy("worker")));
                 savedTickets = [];
                 snap.forEach(s => savedTickets.push({ id: s.id, ...s.data() }));
-                renderTicketsList();
-                updateDashboardTicketAlert();
+                renderTicketsList(); updateDashboardTicketAlert();
             } catch (e) { console.error("Tickets error:", e); }
         }
 
         function updateDashboardTicketAlert() {
             let expired = 0, soon = 0;
-            savedTickets.forEach(t => {
-                const st = getTicketStatus(t.expiry).state;
-                if (st === 'expired') expired++;
-                else if (st === 'soon') soon++;
-            });
+            savedTickets.forEach(t => { const st = getTicketStatus(t.expiry).state; if (st === 'expired') expired++; else if (st === 'soon') soon++; });
             const box = document.getElementById('dash-ticket-alert');
-            const txt = document.getElementById('dash-ticket-alert-text');
-            if (expired > 0 || soon > 0) {
-                box.classList.remove('hidden');
-                txt.innerText = `${expired} expired ticket(s) and ${soon} expiring within 30 days.`;
-            } else {
-                box.classList.add('hidden');
-            }
+            if (expired > 0 || soon > 0) { box.classList.remove('hidden'); document.getElementById('dash-ticket-alert-text').innerText = `${expired} expired ticket(s) and ${soon} expiring within 30 days.`; }
+            else box.classList.add('hidden');
         }
 
         window.addTicket = async function() {
@@ -809,42 +866,29 @@
             if (!worker || !cert) return showToast("Enter Worker Name and Certificate.", true);
             const ref = doc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'tickets'));
             const data = { worker, cert, number: v('tk-number').trim(), expiry: v('tk-expiry'), createdAt: new Date() };
-            if (!navigator.onLine) setDoc(ref, data).catch(console.error);
-            else await setDoc(ref, data);
+            if (!navigator.onLine) setDoc(ref, data).catch(console.error); else await setDoc(ref, data);
             ['tk-worker', 'tk-cert', 'tk-number', 'tk-expiry'].forEach(id => document.getElementById(id).value = '');
-            showToast("Ticket saved!");
-            loadTickets();
+            showToast("Ticket saved!"); loadTickets();
         };
 
         window.deleteTicket = async function(id) {
             if (!confirm("Delete this training ticket?")) return;
             const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'tickets', id);
-            if (!navigator.onLine) deleteDoc(ref).catch(console.error);
-            else await deleteDoc(ref);
-            showToast("Ticket deleted.");
-            loadTickets();
+            if (!navigator.onLine) deleteDoc(ref).catch(console.error); else await deleteDoc(ref);
+            showToast("Ticket deleted."); loadTickets();
         };
 
         function renderTicketsList() {
-            const el = document.getElementById('tickets-list');
-            if (!el) return;
+            const el = document.getElementById('tickets-list'); if (!el) return;
             if (!savedTickets.length) { el.innerHTML = '<div class="text-gray-400 text-center py-3">No worker tickets recorded yet.</div>'; return; }
             el.innerHTML = savedTickets.map(t => {
                 const st = getTicketStatus(t.expiry);
-                return `
-                <div class="bg-gray-50 p-3 rounded border flex justify-between items-center">
-                    <div>
-                        <div class="font-bold text-gray-800">${t.worker} — <span class="text-blue-900">${t.cert}</span></div>
-                        <div class="text-xs text-gray-500">${t.number ? 'Cert #: ' + t.number : 'No Cert # listed'}</div>
-                        <span class="inline-block mt-1 px-2 py-0.5 rounded text-xs font-bold ${st.cls}">${st.label}</span>
-                    </div>
-                    <button onclick="deleteTicket('${t.id}')" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
-                </div>`;
+                return `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-gray-800">${t.worker} — <span class="text-blue-900">${t.cert}</span></div><div class="text-xs text-gray-500">${t.number ? 'Cert #: ' + t.number : 'No Cert # listed'}</div><span class="inline-block mt-1 px-2 py-0.5 rounded text-xs font-bold ${st.cls}">${st.label}</span></div><button onclick="deleteTicket('${t.id}')" class="text-xs text-red-600 font-bold hover:underline">Delete</button></div>`;
             }).join('');
         }
 
         // =====================================================================
-        // COMPANY PROFILE PERSISTENCE
+        // COMPANY PROFILE PERSISTENCE (INCLUDING CUSTOM LOGO)
         // =====================================================================
         function applyProfileToUI(p) {
             userProfile = p || {};
@@ -853,6 +897,17 @@
             document.getElementById('profile-email').value = userProfile.email || '';
             document.getElementById('profile-phone').value = userProfile.phone || '';
             document.getElementById('profile-manager').value = userProfile.manager || '';
+
+            if (userProfile.logo) {
+                cachedLogoDataUrl = userProfile.logo;
+                document.getElementById('profile-logo-preview').src = userProfile.logo;
+                document.getElementById('btn-remove-logo').classList.remove('hidden');
+            } else {
+                cachedLogoDataUrl = defaultIconDataUrl;
+                document.getElementById('profile-logo-preview').src = './icon.png';
+                document.getElementById('btn-remove-logo').classList.add('hidden');
+            }
+
             document.getElementById('dash-company-name').innerText = userProfile.company || 'Silver Plains Electric';
             document.getElementById('dash-company-sub').innerText = userProfile.manager ? `Safety Manager: ${userProfile.manager}` : 'Alberta OHS & SECOR Compliance';
         }
@@ -871,8 +926,16 @@
             if (!currentUser) return showToast("Please login first.", true);
             const orig = btnEl ? btnEl.innerText : "Save Profile";
             if (btnEl) btnEl.innerText = "Saving...";
-            const data = { company: v('profile-company'), address: v('profile-address'), email: v('profile-email'), phone: v('profile-phone'), manager: v('profile-manager'), updatedAt: new Date().toISOString() };
-            localStorage.setItem(`profile_${currentUser.uid}`, JSON.stringify(data));
+            const data = {
+                company: v('profile-company'),
+                address: v('profile-address'),
+                email: v('profile-email'),
+                phone: v('profile-phone'),
+                manager: v('profile-manager'),
+                logo: userProfile.logo || '',
+                updatedAt: new Date().toISOString()
+            };
+            try { localStorage.setItem(`profile_${currentUser.uid}`, JSON.stringify(data)); } catch (_) {}
             applyProfileToUI(data);
             const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'company');
             try {
@@ -929,19 +992,13 @@
             if (!currentUser) return;
             document.getElementById('history-loading').classList.remove('hidden');
             document.getElementById('history-list').innerHTML = '';
-            try {
-                await fetchAllSavedForms();
-                document.getElementById('history-loading').classList.add('hidden');
-                renderHistoryList();
-            } catch (e) { document.getElementById('history-loading').innerText = "Error: " + e.message; }
+            try { await fetchAllSavedForms(); document.getElementById('history-loading').classList.add('hidden'); renderHistoryList(); }
+            catch (e) { document.getElementById('history-loading').innerText = "Error: " + e.message; }
         }
 
         window.renderHistoryList = function() {
             const listEl = document.getElementById('history-list');
-            const q = (v('hist-search') || '').toLowerCase();
-            const typeF = v('hist-type-filter');
-            const statusF = v('hist-status-filter');
-
+            const q = (v('hist-search') || '').toLowerCase(), typeF = v('hist-type-filter'), statusF = v('hist-status-filter');
             const filtered = cachedHistory.filter(d => {
                 if (typeF !== 'ALL' && d.badge !== typeF) return false;
                 if (statusF !== 'ALL' && (d.status || 'draft') !== statusF) return false;
@@ -951,39 +1008,21 @@
                 }
                 return true;
             });
-
             if (!filtered.length) { listEl.innerHTML = '<div class="text-center text-gray-500 py-4 text-sm">No matching forms found.</div>'; return; }
             listEl.innerHTML = filtered.map(d => {
                 const stColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
                 const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
                 const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
                 const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
-                return `
-                <div class="bg-gray-50 p-3 rounded border flex justify-between items-center gap-2">
-                    <div>
-                        <div class="font-bold text-gray-800">${title}</div>
-                        ${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}
-                        <div class="text-xs text-gray-500">Updated: ${dt}</div>
-                        <div class="flex space-x-2 mt-1">
-                            <span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span>
-                            <span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-2 shrink-0">
-                        <button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button>
-                        <button class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-bold hover:bg-red-200" onclick="window.deleteSavedDoc('${d.col}', '${d.id}')">Delete</button>
-                    </div>
-                </div>`;
+                return `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center gap-2"><div><div class="font-bold text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}<div class="text-xs text-gray-500">Updated: ${dt}</div><div class="flex space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span></div></div><div class="flex items-center space-x-2 shrink-0"><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button><button class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-bold hover:bg-red-200" onclick="window.deleteSavedDoc('${d.col}', '${d.id}')">Delete</button></div></div>`;
             }).join('');
         };
 
         window.deleteSavedDoc = async function(col, id) {
             if (!confirm("Permanently delete this saved form?")) return;
             const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, col, id);
-            if (!navigator.onLine) deleteDoc(ref).catch(console.error);
-            else await deleteDoc(ref);
-            showToast("Form deleted.");
-            loadHistory();
+            if (!navigator.onLine) deleteDoc(ref).catch(console.error); else await deleteDoc(ref);
+            showToast("Form deleted."); loadHistory();
         };
 
         // =====================================================================
@@ -1100,7 +1139,7 @@
         });
 
         // =====================================================================
-        // CORE AUTH, CLOCK, ROUTING & PDF ENGINE (WITH COMPANY LOGO + PHOTOS)
+        // CORE AUTH, CLOCK, ROUTING & PDF ENGINE (PROPORTIONAL LOGO + PHOTOS)
         // =====================================================================
         const offlineBanner = document.getElementById('offline-banner');
         const updateOnlineStatus = () => offlineBanner.classList.toggle('hidden', navigator.onLine);
@@ -1173,7 +1212,7 @@
             const t = document.getElementById('header-title'), s = document.getElementById('header-subtitle');
             if (v === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); t.innerText = 'Safety Dashboard'; s.innerText = userProfile.company || 'Silver Plains Electric'; loadDashboard(); }
             else if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; setTimeout(() => initPad('sig-supervisor'), 60); if (v === 'flha_new') resetFlha(); }
-            else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Company Info & Defaults'; }
+            else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Company Info & Logo'; }
             else if (v === 'jobsites') { document.getElementById('view-jobsites').classList.remove('hidden'); t.innerText = 'Active Jobsites'; s.innerText = 'One-Tap Jobsite Presets'; loadJobsites(); }
             else if (v === 'tickets') { document.getElementById('view-tickets').classList.remove('hidden'); t.innerText = 'Training & Tickets'; s.innerText = 'Worker Certificate Expiry Matrix'; loadTickets(); }
             else if (v === 'history') { document.getElementById('view-history').classList.remove('hidden'); t.innerText = 'Saved Forms'; s.innerText = 'Search, Filter & Manage Records'; loadHistory(); }
@@ -1252,8 +1291,17 @@
             const doc = new jsPDF();
             let textX = 14;
             if (cachedLogoDataUrl) {
-                doc.addImage(cachedLogoDataUrl, 'PNG', 14, 10, 18, 18);
-                textX = 36;
+                try {
+                    const props = doc.getImageProperties(cachedLogoDataUrl);
+                    const maxW = 28, maxH = 18;
+                    const ratio = Math.min(maxW / props.width, maxH / props.height);
+                    const drawW = props.width * ratio, drawH = props.height * ratio;
+                    doc.addImage(cachedLogoDataUrl, 'PNG', 14, 10, drawW, drawH);
+                    textX = 14 + drawW + 5;
+                } catch (_) {
+                    doc.addImage(cachedLogoDataUrl, 'PNG', 14, 10, 18, 18);
+                    textX = 36;
+                }
             }
             doc.setFontSize(14); doc.text(title, textX, 17);
             doc.setFontSize(9); doc.text(`${subtitle}  |  Generated: ${new Date().toLocaleString()}`, textX, 23);
@@ -1265,7 +1313,7 @@
                 if (y > 220) { doc.addPage(); y = 20; }
                 doc.setFontSize(11); doc.text("Attached Photos", 14, y); y += 5;
                 let x = 14;
-                photos.forEach((p, idx) => {
+                photos.forEach((p) => {
                     if (x > 140) { x = 14; y += 48; }
                     if (y > 240) { doc.addPage(); y = 20; x = 14; }
                     doc.addImage(p, 'JPEG', x, y, 55, 42);
