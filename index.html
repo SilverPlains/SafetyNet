@@ -73,6 +73,7 @@
             <div class="flex-1 overflow-y-auto py-3 px-3 space-y-1 text-sm">
                 <button onclick="switchView('dashboard')" class="flex items-center w-full p-2 text-blue-900 bg-blue-50 hover:bg-blue-100 rounded text-left font-bold"><span class="mr-3">🏠</span> Dashboard</button>
                 <button onclick="switchView('history')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">📂</span> History / Saved Forms</button>
+                <button onclick="switchView('library')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">📚</span> Safety Manual & SDS</button>
                 <button onclick="switchView('jobsites')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">📍</span> Active Jobsites</button>
                 <button onclick="switchView('tickets')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">🪪</span> Training & Tickets</button>
                 <button onclick="switchView('profile')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">🏢</span> Company Profile</button>
@@ -94,6 +95,8 @@
                 <button onclick="openDynamicForm('loto')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">🔒</span> LOTO / Zero-Energy Log</button>
                 <button onclick="openDynamicForm('eewp')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">⚡</span> Energized Electrical Permit</button>
                 <button onclick="openDynamicForm('rescue')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">🪢</span> Fall Protection Rescue Plan</button>
+                <button onclick="openDynamicForm('working_alone')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">📱</span> Working Alone Check-In</button>
+                <button onclick="openDynamicForm('ground_disturbance')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">🚧</span> Ground Disturbance / Trench</button>
                 <button onclick="openDynamicForm('hotwork')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">🔥</span> Hot Work Permit</button>
                 <button onclick="openDynamicForm('confined')" class="flex items-center w-full p-2 text-amber-800 hover:bg-amber-50 rounded text-left font-medium"><span class="mr-2">🕳️</span> Confined Space Entry Permit</button>
 
@@ -148,6 +151,7 @@
                         <p id="dash-company-sub" class="text-xs text-blue-200 mt-1">Alberta OHS & SECOR Compliance</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <button onclick="switchView('library')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">📚 Manual & SDS</button>
                         <button onclick="switchView('jobsites')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">📍 Jobsites</button>
                         <button onclick="switchView('tickets')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">🪪 Tickets</button>
                         <button onclick="switchView('profile')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">🏢 Profile</button>
@@ -187,7 +191,7 @@
                 <section class="bg-white p-4 rounded-lg shadow-sm">
                     <div class="flex items-center justify-between mb-3 border-b pb-2">
                         <h3 class="text-base font-bold text-gray-800">Quick Start a Form</h3>
-                        <button onclick="toggleSidebar()" class="text-xs font-bold text-blue-600 hover:underline">All 21 Forms →</button>
+                        <button onclick="toggleSidebar()" class="text-xs font-bold text-blue-600 hover:underline">All 23 Forms →</button>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                         <button onclick="switchView('flha_new')" class="p-3 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg font-semibold text-left border border-blue-100"><div class="text-xl mb-1">📋</div>New FLHA</button>
@@ -365,7 +369,6 @@
                     <div id="risk-rows-container" class="space-y-4"></div>
                     <button onclick="addRiskRow()" class="mt-4 w-full py-3 bg-blue-100 text-blue-800 font-semibold rounded-lg hover:bg-blue-200 flex justify-center items-center"><span class="text-xl mr-2">+</span> Add Hazard Row</button>
 
-                    <!-- Reinstated Risk Assessment Matrix Reference Graphic -->
                     <div class="mt-8 border-t border-gray-200 pt-6">
                         <h3 class="text-sm font-bold text-gray-700 mb-3 text-center uppercase tracking-wide">Risk Assessment Matrix Reference</h3>
                         <div class="overflow-hidden rounded-lg border border-gray-300 shadow-sm">
@@ -452,7 +455,7 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 2: UNIFIED DYNAMIC FORM ENGINE (ALL 20 OTHER FORMS)  -->
+            <!-- VIEW 2: UNIFIED DYNAMIC FORM ENGINE (ALL 22 OTHER FORMS)  -->
             <!-- ========================================================= -->
             <div id="view-dynamic" class="hidden space-y-6">
                 <div id="dyn-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold hidden">Draft Mode</div>
@@ -488,7 +491,7 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 3: HISTORY / SAVED FORMS (SEARCH, FILTER & DELETE)   -->
+            <!-- VIEW 3: HISTORY / SAVED FORMS                             -->
             <!-- ========================================================= -->
             <div id="view-history" class="hidden space-y-4">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-3">
@@ -510,7 +513,61 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 4: ACTIVE JOBSITES PRESETS                           -->
+            <!-- VIEW 4: SAFETY MANUAL & SDS LIBRARY (STATIC SECOR PDFs)   -->
+            <!-- ========================================================= -->
+            <div id="view-library" class="hidden space-y-6">
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
+                    <div class="border-b pb-2">
+                        <h2 class="text-lg font-semibold text-gray-800">Safety Manual, Policies & SDS Library</h2>
+                        <p class="text-xs text-gray-500 mt-1">Read-only Alberta OHS & SECOR directive documents accessible on-site.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="./docs/HS_Policy.pdf" target="_blank" class="p-4 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg flex items-start space-x-3 transition">
+                            <span class="text-2xl">📜</span>
+                            <div>
+                                <div class="font-bold text-blue-900 text-sm">Corporate Health & Safety Policy</div>
+                                <div class="text-xs text-gray-600 mt-0.5">Signed & dated annual policy (SECOR Element 1)</div>
+                                <div class="text-xs font-mono text-blue-600 mt-1">docs/HS_Policy.pdf ↗</div>
+                            </div>
+                        </a>
+
+                        <a href="./docs/Violence_Harassment_Plan.pdf" target="_blank" class="p-4 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg flex items-start space-x-3 transition">
+                            <span class="text-2xl">🛡️</span>
+                            <div>
+                                <div class="font-bold text-purple-900 text-sm">Violence & Harassment Prevention Plan</div>
+                                <div class="text-xs text-gray-600 mt-0.5">Consolidated Alberta OHS Code Part 27 Plan</div>
+                                <div class="text-xs font-mono text-purple-600 mt-1">docs/Violence_Harassment_Plan.pdf ↗</div>
+                            </div>
+                        </a>
+
+                        <a href="./docs/Electrical_SWPs.pdf" target="_blank" class="p-4 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg flex items-start space-x-3 transition">
+                            <span class="text-2xl">⚡</span>
+                            <div>
+                                <div class="font-bold text-amber-900 text-sm">Electrical Safe Work Practices (SWPs)</div>
+                                <div class="text-xs text-gray-600 mt-0.5">LOTO, Heights, Trenching & Energized Work</div>
+                                <div class="text-xs font-mono text-amber-700 mt-1">docs/Electrical_SWPs.pdf ↗</div>
+                            </div>
+                        </a>
+
+                        <a href="./docs/WHMIS_SDS_Binder.pdf" target="_blank" class="p-4 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg flex items-start space-x-3 transition">
+                            <span class="text-2xl">🧪</span>
+                            <div>
+                                <div class="font-bold text-emerald-900 text-sm">WHMIS / SDS Binder</div>
+                                <div class="text-xs text-gray-600 mt-0.5">PVC Cement, Pulling Lube, Firestop & Sprays</div>
+                                <div class="text-xs font-mono text-emerald-700 mt-1">docs/WHMIS_SDS_Binder.pdf ↗</div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="bg-gray-50 border rounded-lg p-3 text-xs text-gray-600">
+                        <span class="font-bold text-gray-800">How to activate these links:</span> In your GitHub repository, create a folder named <code class="bg-gray-200 px-1 rounded">docs</code> and upload your signed PDFs using the exact filenames shown above.
+                    </div>
+                </section>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 5: ACTIVE JOBSITES PRESETS                           -->
             <!-- ========================================================= -->
             <div id="view-jobsites" class="hidden space-y-6">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-3">
@@ -532,7 +589,7 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 5: TRAINING & TICKET EXPIRY MATRIX                   -->
+            <!-- VIEW 6: TRAINING & TICKET EXPIRY MATRIX                   -->
             <!-- ========================================================= -->
             <div id="view-tickets" class="hidden space-y-6">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-3">
@@ -567,14 +624,13 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 6: COMPANY PROFILE (WITH CUSTOM LOGO UPLOAD)         -->
+            <!-- VIEW 7: COMPANY PROFILE (WITH CUSTOM LOGO UPLOAD)         -->
             <!-- ========================================================= -->
             <div id="view-profile" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
                     <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Company Profile</h2>
                     <p class="text-xs text-gray-500">Saved to your account. Company Name auto-fills on new forms (Site Address stays blank) and your Company Logo appears on every exported PDF.</p>
 
-                    <!-- Company Logo Upload -->
                     <div class="p-3 bg-gray-50 border rounded-lg space-y-3">
                         <label class="block text-xs font-bold text-gray-500 uppercase">Company Logo (Appears on all PDFs)</label>
                         <div class="flex items-center space-x-4">
@@ -646,7 +702,6 @@
         let defaultIconDataUrl = null;
         let cachedLogoDataUrl = null;
 
-        // Preload Default App Icon (./icon.png) as Fallback PDF Logo
         function preloadDefaultIcon() {
             const img = new Image();
             img.crossOrigin = 'anonymous';
@@ -663,7 +718,6 @@
         }
         preloadDefaultIcon();
 
-        // Custom Company Logo Upload
         window.handleLogoUpload = function(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -700,7 +754,7 @@
         };
 
         // =====================================================================
-        // ALL 20 DYNAMIC FORM DEFINITIONS
+        // ALL 22 DYNAMIC FORM DEFINITIONS
         // =====================================================================
         const FORM_DEFS = {
             tailgate: { col: 'tailgates', badge: 'TAILGATE', color: 'bg-sky-100 text-sky-800', title: 'Tailgate / Toolbox Meeting', sub: 'Alberta SECOR Safety Communication', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Meeting Date', type: 'date' }, { id: 'leader', label: 'Meeting Leader / Supervisor' }, { id: 'topic', label: 'Main Safety Topic Discussed', full: true }, { id: 'hazards', label: 'Site Hazards, Incidents & Corrective Actions Reviewed', type: 'textarea', full: true }, { id: 'questions', label: 'Worker Concerns / Questions / Suggestions', type: 'textarea', full: true }, { id: 'attendees', label: 'Attendees Present (List All Worker Names)', type: 'textarea', full: true }], sigs: [{ id: 'leader', label: 'Meeting Leader / Supervisor Signature' }] },
@@ -711,6 +765,8 @@
             loto: { col: 'lotos', badge: 'LOTO', color: 'bg-amber-100 text-amber-800', title: 'Lockout / Tagout & Zero-Energy Log', sub: 'Alberta OHS Code Part 15 / CSA Z460', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'equipment', label: 'Equipment / Panel / Circuit Isolated', full: true }, { id: 'voltage', label: 'Voltage / Energy Sources (Electrical, Stored, etc.)' }, { id: 'isolationPoint', label: 'Isolation Point (Breaker #, Disconnect ID)' }, { id: 'lockNum', label: 'Personal Lock # / Tag ID' }, { id: 'meter', label: 'Voltage Tester Used (Live-Dead-Live Verified?)', type: 'select', opts: ['Yes — Live-Dead-Live Verified 0V', 'No — Do Not Proceed'] }, { id: 'workers', label: 'Authorized Workers Locked On (Names & Lock #s)', type: 'textarea', full: true }, { id: 'removal', label: 'Lock Removal & Re-Energization Verification', type: 'textarea', full: true }], sigs: [{ id: 'tech', label: 'Lead Electrician / Isolator Signature' }, { id: 'supervisor', label: 'Supervisor / Witness Signature' }] },
             eewp: { col: 'eewps', badge: 'EEWP', color: 'bg-yellow-100 text-yellow-800', title: 'Energized Electrical Work Permit', sub: 'CSA Z462 / Alberta OHS', alertMsg: '⚡ HIGH RISK: Energized work is permitted ONLY when de-energizing introduces additional hazard or is infeasible under CSA Z462.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'circuit', label: 'Circuit / Equipment & Location' }, { id: 'voltage', label: 'Nominal Voltage & Phase' }, { id: 'justification', label: 'Justification Why Circuit Cannot Be De-Energized', type: 'textarea', full: true }, { id: 'boundaries', label: 'Shock & Arc Flash Boundaries' }, { id: 'ppe', label: 'Required Arc-Rated PPE (Cal/cm², Gloves, Face Shield)', type: 'textarea', full: true }, { id: 'controls', label: 'Safe Work Practices, Barricades & Standby Person', type: 'textarea', full: true }], sigs: [{ id: 'electrician', label: 'Qualified Electrician Signature' }, { id: 'manager', label: 'Management / Owner Approval Signature' }] },
             rescue: { col: 'rescues', badge: 'RESCUE', color: 'bg-teal-100 text-teal-800', title: 'Fall Protection & Rescue Plan', sub: 'Alberta OHS Code Part 9 (s. 140)', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'location', label: 'Specific Work Area / Elevation' }, { id: 'height', label: 'Working Height (e.g., 6m)' }, { id: 'emsPhone', label: 'Emergency # (911 / Site Security)' }, { id: 'muster', label: 'Muster Point / EMS Gate' }, { id: 'lead', label: 'Designated Rescue Lead' }, { id: 'firstAid', label: 'Designated First Aider' }, { id: 'system', label: 'Fall Protection System', type: 'select', opts: ['Travel Restraint', 'Personal Fall Arrest (PFAS)', 'MEWP + Harness', 'Horizontal / Vertical Lifeline'] }, { id: 'anchor', label: 'Anchor Point (Min 16 kN / 2x MAF)' }, { id: 'clearance', label: 'Confirmed Clearance Below Work' }, { id: 'method', label: 'Primary Rescue Method', type: 'select', opts: ['Self-Rescue / Trauma Straps', '2nd MEWP Assisted Rescue', 'Ladder Assisted Rescue', 'Mechanical Retrieval System', 'External EMS (911)'] }, { id: 'equipment', label: 'Rescue Equipment Staged On-Site', type: 'textarea', full: true }, { id: 'steps', label: 'Step-by-Step Rescue & Suspension Trauma Procedure', type: 'textarea', full: true }, { id: 'crew', label: 'Workers Who Reviewed Plan (Names)', full: true }], sigs: [{ id: 'lead', label: 'Supervisor / Rescue Lead Signature' }] },
+            working_alone: { col: 'working_alones', badge: 'WORK ALONE', color: 'bg-amber-200 text-amber-900', title: 'Working Alone Check-In Log', sub: 'Alberta OHS Code Part 28', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Service Call Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Date', type: 'date' }, { id: 'workerName', label: 'Worker Name', req: true }, { id: 'contactName', label: 'Designated Check-In Contact & Phone' }, { id: 'commMethod', label: 'Communication Method', type: 'select', opts: ['Cell Phone (Call / Text)', 'Two-Way Radio', 'Satellite / Lone Worker Device', 'In-Person Check'] }, { id: 'interval', label: 'Check-In Interval', type: 'select', opts: ['Every 30 Minutes', 'Every 1 Hour', 'Every 2 Hours', 'Start & End of Task'] }, { id: 'task', label: 'Solo Task & Specific Hazards', type: 'textarea', full: true }, { id: 'log', label: 'Check-In Log (List Times Checked In & Safe Completion Time)', type: 'textarea', full: true }, { id: 'escalation', label: 'Missed Check-In Escalation Plan (Wait time, call back, dispatch to site / 911)', type: 'textarea', full: true }], sigs: [{ id: 'worker', label: 'Worker Signature (Safe Sign-Off)' }] },
+            ground_disturbance: { col: 'ground_disturbances', badge: 'TRENCH / GD', color: 'bg-yellow-200 text-yellow-900', title: 'Ground Disturbance / Trenching Checklist', sub: 'Alberta OHS Code Part 32 & Utility Safety Partners', alertMsg: '⚠️ DEFECT / STOP WORK: Do not dig until valid locates are on-site and hand-exposure zones are confirmed.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'uspTicket', label: 'Utility Safety Partners (Alberta One-Call) Ticket #' }, { id: 'ticketExpiry', label: 'Locate Ticket Expiry Date', type: 'date' }, { id: 'depth', label: 'Planned Excavation / Trench Depth' }, { id: 'soilType', label: 'Soil Type / Ground Conditions' }, { id: 'supervisor', label: 'Ground Disturbance Supervisor Name' }], checklists: [{ title: '1. Pre-Excavation & Trench Safety Checks', items: ['Valid Utility Safety Partners locate ticket & drawings on-site', 'All underground utilities (power, gas, telecom, water) marked on ground', 'Hand-exposure zone (1m / 3 ft) respected around marked lines', 'Overhead power lines identified & safe approach distances maintained', 'Trench > 1.5m deep: sloped, shored, or trench box installed (Alberta OHS Part 32)', 'Safe access/egress ladder within 8m of workers in trench', 'Spoil pile kept at least 1m back from trench edge; area barricaded'] }], footerFields: [{ id: 'safe', label: 'Safe to Excavate?', type: 'select', opts: ['Yes — Safe to Proceed', 'No — Stop Work / Resolve Locates'] }, { id: 'notes', label: 'Notes / Private Locates / Crossing Agreements', type: 'textarea', full: true }], sigs: [{ id: 'supervisor', label: 'Supervisor / Lead Electrician Signature' }] },
             hotwork: { col: 'hotworks', badge: 'HOT WORK', color: 'bg-rose-100 text-rose-800', title: 'Hot Work Permit', sub: 'Welding, Grinding, Cutting & Torching', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'location', label: 'Exact Hot Work Location' }, { id: 'workType', label: 'Type of Hot Work' }, { id: 'startTime', label: 'Permit Start Time', type: 'time' }, { id: 'endTime', label: 'Permit Expiry Time', type: 'time' }, { id: 'fireWatch', label: 'Designated Fire Watch Name' }], checklists: [{ title: '1. Fire Prevention Precautions', items: ['Combustibles cleared within 11m (35 ft) or covered', 'ABC Fire Extinguisher (min 20 lb) staged within reach', 'Floor/wall openings sealed against sparks', 'Atmosphere tested / free of flammable vapours', 'Fire watch assigned during work + 60 mins after'] }], footerFields: [{ id: 'watchComplete', label: '60-Minute Post-Work Fire Watch Completed?', type: 'select', opts: ['Pending', 'Yes — Area Safe & Clear'] }], sigs: [{ id: 'worker', label: 'Worker / Fire Watch Signature' }, { id: 'supervisor', label: 'Supervisor Authorization Signature' }] },
             confined: { col: 'confineds', badge: 'CONFINED', color: 'bg-slate-200 text-slate-800', title: 'Confined Space Entry Permit', sub: 'Alberta OHS Code Part 5', alertMsg: '⚠️ CONFINED SPACE: Continuous atmospheric monitoring, trained Entry Attendant, and written Rescue Plan are mandatory.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'spaceId', label: 'Space ID / Location (Vault, Manhole, Pit)' }, { id: 'purpose', label: 'Purpose of Entry' }, { id: 'attendant', label: 'Entry Attendant Name' }, { id: 'entrants', label: 'Authorized Entrants (Names)' }, { id: 'gasTest', label: 'Gas Monitor Readings (O2 / LEL / H2S / CO)', full: true }, { id: 'ventilation', label: 'Ventilation, Isolation (LOTO) & Comms', type: 'textarea', full: true }, { id: 'rescue', label: 'Confined Space Rescue Equipment & Procedure', type: 'textarea', full: true }], sigs: [{ id: 'attendant', label: 'Entry Attendant / Entrant Signature' }, { id: 'supervisor', label: 'Entry Supervisor Approval Signature' }] },
             incident: { col: 'incidents', badge: 'INCIDENT', color: 'bg-red-100 text-red-800', title: 'Incident & Investigation Report', sub: 'Alberta OHS Act Section 33', alertMsg: '🚨 ALBERTA OHS s.33: DO NOT DISTURB SCENE. Report serious injuries/PSIs immediately to Alberta OHS (1-866-415-8690).', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' }, { id: 'type', label: 'Classification', type: 'select', opts: ['Near Miss', 'First Aid', 'Medical Aid (WCB)', 'Lost Time / Modified Work (WCB)', 'Property / Equipment Damage', 'Potentially Serious Incident (PSI - OHS)', 'Serious Injury / Hospitalization (OHS s.33)'] }, { id: 'location', label: 'Exact Location on Site' }, { id: 'worker', label: 'Involved / Injured Worker Name' }, { id: 'witnesses', label: 'Witness Names' }, { id: 'description', label: 'Factual Description of Incident', type: 'textarea', full: true }, { id: 'immediate', label: 'Immediate Actions Taken', type: 'textarea', full: true }, { id: 'rootCause', label: 'Immediate & Root Causes', type: 'textarea', full: true }, { id: 'corrective', label: 'Corrective Actions (Owner & Due Date)', type: 'textarea', full: true }], sigs: [{ id: 'reporter', label: 'Reported By Signature' }, { id: 'supervisor', label: 'Supervisor / Investigator Signature' }] },
@@ -888,7 +944,7 @@
         }
 
         // =====================================================================
-        // COMPANY PROFILE PERSISTENCE (INCLUDING CUSTOM LOGO)
+        // COMPANY PROFILE PERSISTENCE
         // =====================================================================
         function applyProfileToUI(p) {
             userProfile = p || {};
@@ -926,15 +982,7 @@
             if (!currentUser) return showToast("Please login first.", true);
             const orig = btnEl ? btnEl.innerText : "Save Profile";
             if (btnEl) btnEl.innerText = "Saving...";
-            const data = {
-                company: v('profile-company'),
-                address: v('profile-address'),
-                email: v('profile-email'),
-                phone: v('profile-phone'),
-                manager: v('profile-manager'),
-                logo: userProfile.logo || '',
-                updatedAt: new Date().toISOString()
-            };
+            const data = { company: v('profile-company'), address: v('profile-address'), email: v('profile-email'), phone: v('profile-phone'), manager: v('profile-manager'), logo: userProfile.logo || '', updatedAt: new Date().toISOString() };
             try { localStorage.setItem(`profile_${currentUser.uid}`, JSON.stringify(data)); } catch (_) {}
             applyProfileToUI(data);
             const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'company');
@@ -947,7 +995,7 @@
         };
 
         // =====================================================================
-        // DASHBOARD & HISTORY (SEARCH, FILTER & DELETE)
+        // DASHBOARD & HISTORY
         // =====================================================================
         async function fetchAllSavedForms() {
             const sources = [{ key: 'flha', col: 'flhas', badge: 'FLHA', color: 'bg-blue-100 text-blue-800' }, ...Object.entries(FORM_DEFS).map(([key, d]) => ({ key, col: d.col, badge: d.badge, color: d.color }))];
@@ -1034,7 +1082,7 @@
             const def = FORM_DEFS[key];
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
-            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets', 'view-library'].forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('view-dynamic').classList.remove('hidden');
 
             document.getElementById('header-title').innerText = def.title;
@@ -1139,7 +1187,7 @@
         });
 
         // =====================================================================
-        // CORE AUTH, CLOCK, ROUTING & PDF ENGINE (PROPORTIONAL LOGO + PHOTOS)
+        // CORE AUTH, CLOCK, ROUTING & PDF ENGINE
         // =====================================================================
         const offlineBanner = document.getElementById('offline-banner');
         const updateOnlineStatus = () => offlineBanner.classList.toggle('hidden', navigator.onLine);
@@ -1208,10 +1256,11 @@
         window.switchView = function(v) {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
-            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets', 'view-library'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const t = document.getElementById('header-title'), s = document.getElementById('header-subtitle');
             if (v === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); t.innerText = 'Safety Dashboard'; s.innerText = userProfile.company || 'Silver Plains Electric'; loadDashboard(); }
             else if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; setTimeout(() => initPad('sig-supervisor'), 60); if (v === 'flha_new') resetFlha(); }
+            else if (v === 'library') { document.getElementById('view-library').classList.remove('hidden'); t.innerText = 'Safety Manual & SDS'; s.innerText = 'SECOR Policies, SWPs & SDS Binder'; }
             else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Company Info & Logo'; }
             else if (v === 'jobsites') { document.getElementById('view-jobsites').classList.remove('hidden'); t.innerText = 'Active Jobsites'; s.innerText = 'One-Tap Jobsite Presets'; loadJobsites(); }
             else if (v === 'tickets') { document.getElementById('view-tickets').classList.remove('hidden'); t.innerText = 'Training & Tickets'; s.innerText = 'Worker Certificate Expiry Matrix'; loadTickets(); }
