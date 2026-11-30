@@ -444,7 +444,7 @@
                         <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Silver Plains Electric">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Default Site / Office Address</label>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Address</label>
                         <textarea id="profile-address" class="w-full p-2 border rounded bg-gray-50" rows="2" placeholder="Company or Default Site Address"></textarea>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1027,7 +1027,6 @@
                     populateDynamicData(def, savedData);
                 } else {
                     if (userProfile.company && document.getElementById('dyn-f-company')) document.getElementById('dyn-f-company').value = userProfile.company;
-                    if (userProfile.address && document.getElementById('dyn-f-siteAddress')) document.getElementById('dyn-f-siteAddress').value = userProfile.address;
                 }
             }, 60);
         };
@@ -1201,7 +1200,6 @@
             document.querySelectorAll('#view-flha input[type="text"], #view-flha textarea').forEach(e => e.value = '');
             document.querySelectorAll('#view-flha input[type="checkbox"], #view-flha input[type="radio"]').forEach(e => e.checked = false);
             if (userProfile.company) document.getElementById('company-name').value = userProfile.company;
-            if (userProfile.address) document.getElementById('site-address').value = userProfile.address;
             document.getElementById('risk-rows-container').innerHTML = ''; addRiskRow();
             document.getElementById('other-hazards-list').innerHTML = ''; addOtherHazardField();
             document.getElementById('other-ppe-list').innerHTML = ''; addPPEField();
