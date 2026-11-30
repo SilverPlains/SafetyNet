@@ -71,15 +71,11 @@
                 <button onclick="toggleSidebar()" class="text-2xl focus:outline-none">&times;</button>
             </div>
             <div class="flex-1 overflow-y-auto py-3 px-3 space-y-1 text-sm">
-                <button onclick="switchView('dashboard')" class="flex items-center w-full p-2 text-blue-900 bg-blue-50 hover:bg-blue-100 rounded text-left font-bold">
-                    <span class="mr-3">🏠</span> Dashboard
-                </button>
-                <button onclick="switchView('profile')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium">
-                    <span class="mr-3">🏢</span> Company Profile
-                </button>
-                <button onclick="switchView('history')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium">
-                    <span class="mr-3">📂</span> History / Saved Forms
-                </button>
+                <button onclick="switchView('dashboard')" class="flex items-center w-full p-2 text-blue-900 bg-blue-50 hover:bg-blue-100 rounded text-left font-bold"><span class="mr-3">🏠</span> Dashboard</button>
+                <button onclick="switchView('history')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">📂</span> History / Saved Forms</button>
+                <button onclick="switchView('jobsites')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">📍</span> Active Jobsites</button>
+                <button onclick="switchView('tickets')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">🪪</span> Training & Tickets</button>
+                <button onclick="switchView('profile')" class="flex items-center w-full p-2 text-gray-700 hover:bg-blue-50 rounded text-left font-medium"><span class="mr-3">🏢</span> Company Profile</button>
 
                 <div class="border-t my-2"></div>
                 <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 pt-1">Daily & Meetings</h3>
@@ -142,20 +138,30 @@
         <main class="max-w-3xl mx-auto p-4 space-y-6">
 
             <!-- ========================================================= -->
-            <!-- VIEW 0: DASHBOARD (DEFAULT LANDING VIEW)                  -->
+            <!-- VIEW 0: DASHBOARD                                         -->
             <!-- ========================================================= -->
             <div id="view-dashboard" class="space-y-6">
-                <!-- Company Banner -->
                 <section class="bg-gradient-to-r from-blue-900 to-blue-800 text-white p-5 rounded-xl shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Safety Portal</p>
                         <h2 id="dash-company-name" class="text-2xl font-bold mt-0.5">Silver Plains Electric</h2>
                         <p id="dash-company-sub" class="text-xs text-blue-200 mt-1">Alberta OHS & SECOR Compliance</p>
                     </div>
-                    <button onclick="switchView('profile')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2 rounded-lg border border-white/20 self-start sm:self-center">
-                        🏢 Edit Company Profile
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchView('jobsites')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">📍 Jobsites</button>
+                        <button onclick="switchView('tickets')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">🪪 Tickets</button>
+                        <button onclick="switchView('profile')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/20">🏢 Profile</button>
+                    </div>
                 </section>
+
+                <!-- Ticket Expiry Alert Banner -->
+                <div id="dash-ticket-alert" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-lg shadow-sm flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sm font-bold text-red-800">⚠️ Training Ticket Alert</div>
+                        <div id="dash-ticket-alert-text" class="text-xs text-red-700 mt-0.5"></div>
+                    </div>
+                    <button onclick="switchView('tickets')" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded hover:bg-red-700 shrink-0">View Matrix</button>
+                </div>
 
                 <!-- Live Stats -->
                 <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -184,24 +190,12 @@
                         <button onclick="toggleSidebar()" class="text-xs font-bold text-blue-600 hover:underline">All 21 Forms →</button>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-                        <button onclick="switchView('flha_new')" class="p-3 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg font-semibold text-left border border-blue-100 transition">
-                            <div class="text-xl mb-1">📋</div>New FLHA
-                        </button>
-                        <button onclick="openDynamicForm('mewp')" class="p-3 bg-purple-50 hover:bg-purple-100 text-purple-900 rounded-lg font-semibold text-left border border-purple-100 transition">
-                            <div class="text-xl mb-1">🏗️</div>MEWP Insp.
-                        </button>
-                        <button onclick="openDynamicForm('harness')" class="p-3 bg-orange-50 hover:bg-orange-100 text-orange-900 rounded-lg font-semibold text-left border border-orange-100 transition">
-                            <div class="text-xl mb-1">🦺</div>Harness Insp.
-                        </button>
-                        <button onclick="openDynamicForm('tailgate')" class="p-3 bg-sky-50 hover:bg-sky-100 text-sky-900 rounded-lg font-semibold text-left border border-sky-100 transition">
-                            <div class="text-xl mb-1">🗣️</div>Tailgate Mtg
-                        </button>
-                        <button onclick="openDynamicForm('loto')" class="p-3 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg font-semibold text-left border border-amber-100 transition">
-                            <div class="text-xl mb-1">🔒</div>LOTO Log
-                        </button>
-                        <button onclick="openDynamicForm('incident')" class="p-3 bg-red-50 hover:bg-red-100 text-red-900 rounded-lg font-semibold text-left border border-red-100 transition">
-                            <div class="text-xl mb-1">🚨</div>Incident Rpt
-                        </button>
+                        <button onclick="switchView('flha_new')" class="p-3 bg-blue-50 hover:bg-blue-100 text-blue-900 rounded-lg font-semibold text-left border border-blue-100"><div class="text-xl mb-1">📋</div>New FLHA</button>
+                        <button onclick="openDynamicForm('mewp')" class="p-3 bg-purple-50 hover:bg-purple-100 text-purple-900 rounded-lg font-semibold text-left border border-purple-100"><div class="text-xl mb-1">🏗️</div>MEWP Insp.</button>
+                        <button onclick="openDynamicForm('harness')" class="p-3 bg-orange-50 hover:bg-orange-100 text-orange-900 rounded-lg font-semibold text-left border border-orange-100"><div class="text-xl mb-1">🦺</div>Harness Insp.</button>
+                        <button onclick="openDynamicForm('tailgate')" class="p-3 bg-sky-50 hover:bg-sky-100 text-sky-900 rounded-lg font-semibold text-left border border-sky-100"><div class="text-xl mb-1">🗣️</div>Tailgate Mtg</button>
+                        <button onclick="openDynamicForm('loto')" class="p-3 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg font-semibold text-left border border-amber-100"><div class="text-xl mb-1">🔒</div>LOTO Log</button>
+                        <button onclick="openDynamicForm('incident')" class="p-3 bg-red-50 hover:bg-red-100 text-red-900 rounded-lg font-semibold text-left border border-red-100"><div class="text-xl mb-1">🚨</div>Incident Rpt</button>
                     </div>
                 </section>
 
@@ -221,6 +215,15 @@
             <!-- ========================================================= -->
             <div id="view-flha" class="hidden">
                 <div id="form-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 hidden">Draft Mode</div>
+
+                <!-- Quick-Fill Jobsite Preset -->
+                <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-blue-900 uppercase">📍 Quick-Fill Active Jobsite:</span>
+                    <select id="flha-jobsite-select" onchange="applyJobsiteToFlha(this.value)" class="p-2 border rounded bg-white text-sm flex-1 max-w-md">
+                        <option value="">-- Select Saved Jobsite --</option>
+                    </select>
+                </div>
+
                 <section class="bg-white p-4 rounded-lg shadow-sm">
                     <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Job Details</h2>
                     <input type="hidden" id="doc-id">
@@ -362,6 +365,14 @@
                     <button onclick="addRiskRow()" class="mt-4 w-full py-3 bg-blue-100 text-blue-800 font-semibold rounded-lg hover:bg-blue-200 flex justify-center items-center"><span class="text-xl mr-2">+</span> Add Hazard Row</button>
                 </section>
 
+                <!-- FLHA Photo Attachments -->
+                <section class="bg-white p-4 rounded-lg shadow-sm mt-6">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-2 border-b pb-2">📷 Photo Attachments</h2>
+                    <p class="text-xs text-gray-500 mb-3">Attach site hazards, barricades, or panel conditions (embedded in PDF).</p>
+                    <input type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'flha')" class="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <div id="flha-photos-preview" class="grid grid-cols-3 gap-2 mt-3"></div>
+                </section>
+
                 <section class="bg-white p-4 rounded-lg shadow-sm mt-6">
                     <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Job Completion</h2>
                     <div class="space-y-3">
@@ -408,8 +419,25 @@
             <div id="view-dynamic" class="hidden space-y-6">
                 <div id="dyn-status-bar" class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold hidden">Draft Mode</div>
                 <div id="dyn-alert" class="hidden bg-red-600 text-white p-4 rounded-lg shadow font-bold text-sm"></div>
+
+                <!-- Quick-Fill Jobsite Preset -->
+                <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-blue-900 uppercase">📍 Quick-Fill Active Jobsite:</span>
+                    <select id="dyn-jobsite-select" onchange="applyJobsiteToDyn(this.value)" class="p-2 border rounded bg-white text-sm flex-1 max-w-md">
+                        <option value="">-- Select Saved Jobsite --</option>
+                    </select>
+                </div>
+
                 <input type="hidden" id="dyn-doc-id">
                 <div id="dyn-form-body" class="space-y-6"></div>
+
+                <!-- Dynamic Photo Attachments -->
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-2 border-b pb-2">📷 Photo Attachments</h2>
+                    <p class="text-xs text-gray-500 mb-3">Attach photos of defects, LOTO locks, or site conditions (embedded in PDF).</p>
+                    <input type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'dyn')" class="block w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <div id="dyn-photos-preview" class="grid grid-cols-3 gap-2 mt-3"></div>
+                </section>
 
                 <div class="grid grid-cols-2 gap-4 pt-2">
                     <button onclick="saveDynamic('draft', this)" class="bg-yellow-500 text-white py-3 rounded-lg font-bold shadow hover:bg-yellow-600">Save Draft</button>
@@ -422,30 +450,98 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 3: HISTORY / SAVED FORMS                             -->
+            <!-- VIEW 3: HISTORY / SAVED FORMS (SEARCH, FILTER & DELETE)   -->
             <!-- ========================================================= -->
-            <div id="view-history" class="hidden">
-                <section class="bg-white p-4 rounded-lg shadow-sm">
-                    <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">My Saved Safety Forms</h2>
-                    <div id="history-loading" class="text-center text-gray-500 py-4">Loading forms...</div>
+            <div id="view-history" class="hidden space-y-4">
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-3">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">My Saved Safety Forms</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="hist-search" oninput="renderHistoryList()" placeholder="Search project or address..." class="p-2 border rounded bg-gray-50 text-sm">
+                        <select id="hist-type-filter" onchange="renderHistoryList()" class="p-2 border rounded bg-gray-50 text-sm">
+                            <option value="ALL">All Form Types</option>
+                        </select>
+                        <select id="hist-status-filter" onchange="renderHistoryList()" class="p-2 border rounded bg-gray-50 text-sm">
+                            <option value="ALL">All Statuses</option>
+                            <option value="completed">Completed Only</option>
+                            <option value="draft">Drafts Only</option>
+                        </select>
+                    </div>
+                    <div id="history-loading" class="text-center text-gray-500 py-4 text-sm">Loading forms...</div>
                     <div id="history-list" class="space-y-3"></div>
                 </section>
             </div>
 
             <!-- ========================================================= -->
-            <!-- VIEW 4: COMPANY PROFILE                                   -->
+            <!-- VIEW 4: ACTIVE JOBSITES PRESETS                           -->
+            <!-- ========================================================= -->
+            <div id="view-jobsites" class="hidden space-y-6">
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-3">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Add Active Jobsite Preset</h2>
+                    <p class="text-xs text-gray-500">Save active jobsites here to auto-fill Project Name, Site Address, Emergency #, and Muster Point in one tap.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input type="text" id="js-name" placeholder="Project / Jobsite Name *" class="p-2 border rounded bg-gray-50 text-sm">
+                        <input type="text" id="js-address" placeholder="Site Address *" class="p-2 border rounded bg-gray-50 text-sm">
+                        <input type="text" id="js-emergency" placeholder="Emergency # (e.g., 911 / Site Security)" class="p-2 border rounded bg-gray-50 text-sm">
+                        <input type="text" id="js-muster" placeholder="Muster Point" class="p-2 border rounded bg-gray-50 text-sm">
+                    </div>
+                    <button onclick="addJobsite(this)" class="w-full bg-blue-900 text-white py-2.5 rounded font-bold text-sm hover:bg-blue-800">+ Save Jobsite</button>
+                </section>
+
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Saved Active Jobsites</h2>
+                    <div id="jobsites-list" class="space-y-2 text-sm"></div>
+                </section>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 5: TRAINING & TICKET EXPIRY MATRIX                   -->
+            <!-- ========================================================= -->
+            <div id="view-tickets" class="hidden space-y-6">
+                <section class="bg-white p-4 rounded-lg shadow-sm space-y-3">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Add Worker Training / Ticket</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input type="text" id="tk-worker" placeholder="Worker Name *" class="p-2 border rounded bg-gray-50 text-sm">
+                        <select id="tk-cert" class="p-2 border rounded bg-gray-50 text-sm">
+                            <option value="">Select Ticket / Certificate *</option>
+                            <option value="CSTS 2020">CSTS 2020</option>
+                            <option value="Standard First Aid / CPR">Standard First Aid / CPR</option>
+                            <option value="MEWP / Aerial Lift">MEWP / Aerial Lift</option>
+                            <option value="Fall Protection">Fall Protection</option>
+                            <option value="WHMIS 2015">WHMIS 2015</option>
+                            <option value="PHSM for SECOR">PHSM for SECOR</option>
+                            <option value="Confined Space">Confined Space</option>
+                            <option value="H2S Alive">H2S Alive</option>
+                            <option value="Other Certificate">Other Certificate</option>
+                        </select>
+                        <input type="text" id="tk-number" placeholder="Certificate / Ticket #" class="p-2 border rounded bg-gray-50 text-sm">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-0.5">Expiry Date (Leave blank if No Expiry)</label>
+                            <input type="date" id="tk-expiry" class="w-full p-2 border rounded bg-gray-50 text-sm">
+                        </div>
+                    </div>
+                    <button onclick="addTicket(this)" class="w-full bg-blue-900 text-white py-2.5 rounded font-bold text-sm hover:bg-blue-800">+ Save Ticket</button>
+                </section>
+
+                <section class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-3 border-b pb-2">Worker Ticket Matrix</h2>
+                    <div id="tickets-list" class="space-y-2 text-sm"></div>
+                </section>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 6: COMPANY PROFILE                                   -->
             <!-- ========================================================= -->
             <div id="view-profile" class="hidden">
                 <section class="bg-white p-4 rounded-lg shadow-sm space-y-4">
                     <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Company Profile</h2>
-                    <p class="text-xs text-gray-500">Saved to your account and automatically pre-filled on new safety forms.</p>
+                    <p class="text-xs text-gray-500">Saved to your account. Company Name auto-fills on new forms (Site Address stays blank).</p>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Name</label>
                         <input type="text" id="profile-company" class="w-full p-2 border rounded bg-gray-50" placeholder="Silver Plains Electric">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Company Address</label>
-                        <textarea id="profile-address" class="w-full p-2 border rounded bg-gray-50" rows="2" placeholder="Company or Default Site Address"></textarea>
+                        <textarea id="profile-address" class="w-full p-2 border rounded bg-gray-50" rows="2" placeholder="Company Office Address"></textarea>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -471,7 +567,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDocs, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, getDocs, getDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const myFirebaseConfig = {
             apiKey: "AIzaSyAqcBCU25Y9aoKIRnBaDhKjrncWHjMhHCA",
@@ -487,338 +583,269 @@
         const auth = getAuth(app);
         const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
         const appId = 'flha-app-v1';
+
         let currentUser = null;
         let activeDynKey = null;
         let userProfile = {};
+        let savedJobsites = [];
+        let savedTickets = [];
+        let cachedHistory = [];
+        let flhaPhotos = [];
+        let dynPhotos = [];
+        let cachedLogoDataUrl = null;
+
+        // Preload Company Logo (./icon.png) for PDF Header
+        function preloadLogo() {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const c = document.createElement('canvas');
+                c.width = img.width; c.height = img.height;
+                c.getContext('2d').drawImage(img, 0, 0);
+                try { cachedLogoDataUrl = c.toDataURL('image/png'); } catch (_) {}
+            };
+            img.src = './icon.png';
+        }
+        preloadLogo();
 
         // =====================================================================
-        // ALL 20 DYNAMIC FORM DEFINITIONS (EVERY FORM INCLUDES SITE ADDRESS)
+        // ALL 20 DYNAMIC FORM DEFINITIONS
         // =====================================================================
         const FORM_DEFS = {
-            tailgate: {
-                col: 'tailgates', badge: 'TAILGATE', color: 'bg-sky-100 text-sky-800',
-                title: 'Tailgate / Toolbox Meeting', sub: 'Alberta SECOR Safety Communication',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'date', label: 'Meeting Date', type: 'date' }, { id: 'leader', label: 'Meeting Leader / Supervisor' },
-                    { id: 'topic', label: 'Main Safety Topic Discussed', full: true },
-                    { id: 'hazards', label: 'Site Hazards, Incidents & Corrective Actions Reviewed', type: 'textarea', full: true },
-                    { id: 'questions', label: 'Worker Concerns / Questions / Suggestions', type: 'textarea', full: true },
-                    { id: 'attendees', label: 'Attendees Present (List All Worker Names)', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'leader', label: 'Meeting Leader / Supervisor Signature' }]
-            },
-            mewp: {
-                col: 'mewps', badge: 'MEWP', color: 'bg-purple-100 text-purple-800',
-                title: 'MEWP Pre-Use Inspection', sub: 'Alberta OHS / CSA B354',
-                alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT OPERATE THIS MEWP. Remove key, apply Red Out-of-Service Tag, and notify supervisor.',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'operator', label: 'Operator Name' }, { id: 'cert', label: 'Operator Ticket / Cert #' },
-                    { id: 'type', label: 'Lift Type', type: 'select', opts: ['Scissor Lift', 'Articulating Boom Lift', 'Telescopic Boom Lift', 'Vertical Mast Lift'] },
-                    { id: 'power', label: 'Power Source', type: 'select', opts: ['Electric', 'Gas', 'Diesel', 'Dual-Fuel / Hybrid'] },
-                    { id: 'makeModel', label: 'Make & Model' }, { id: 'serial', label: 'Unit # / Serial #' },
-                    { id: 'hours', label: 'Hour Meter Reading' }, { id: 'annual', label: 'Annual Inspection Current?', type: 'select', opts: ['Yes', 'No'] }
-                ],
-                checklists: [
-                    { title: '1. Documentation & Decals', items: ['Operator Manual present on unit', 'Current Annual Inspection decal verified (<12 mos)', 'Capacity / SWL & wind rating plate legible', 'Safety & control decals legible', 'Emergency Rescue Plan & ground lowering known'] },
-                    { title: '2. Visual & Structural (Machine Off)', items: ['Wheels, tires, lug nuts & rims intact', 'Guardrails, toe boards & entry gate secure', 'Platform floor, extension deck & lock pins OK', 'Harness anchor points undamaged & marked', 'Boom/scissor stack, pins & welds free of cracks', 'Outriggers, stabilizers & pothole guards OK'] },
-                    { title: '3. Power Source & Hydraulics', items: ['Hydraulic fluid OK; no cylinder/hose leaks', 'Power track, hoses & wiring free of chafing', 'Batteries charged, terminals tight, charger OK (Electric)', 'Engine oil, coolant & fuel OK; no leaks (Gas/Diesel)', 'Engine belts & compartment clear of debris (Gas/Diesel)'] },
-                    { title: '4. Operational Controls & Worksite', items: ['Ground & Platform E-Stops function properly', 'Ground controls override Platform controls', 'Emergency / auxiliary lowering system works', 'Deadman / hold-to-run returns to neutral', 'Lift, lower, drive, steer & brakes work smoothly', 'Horn, beacon & tilt/descent alarms work', 'Ground firm/level; overhead power lines cleared'] }
-                ],
-                footerFields: [{ id: 'safe', label: 'Safe to Operate?', type: 'select', opts: ['Yes — Safe to Operate', 'No — Tag Out of Service'] }, { id: 'comments', label: 'Defects / Comments', type: 'textarea', full: true }],
-                sigs: [{ id: 'operator', label: 'Operator Signature' }, { id: 'supervisor', label: 'Supervisor Signature (Optional)' }]
-            },
-            harness: {
-                col: 'harnesses', badge: 'HARNESS', color: 'bg-orange-100 text-orange-800',
-                title: 'Harness & Lanyard/SRL Inspection', sub: 'Alberta OHS Part 9 / CSA Z259',
-                alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT USE THIS HARNESS/LANYARD. Remove from service immediately and tag out per Alberta OHS Part 9.',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'inspector', label: 'Worker / Inspector Name' },
-                    { id: 'type', label: 'Equipment Type', type: 'select', opts: ['Full Body Harness Only', 'Harness + Energy-Absorbing Lanyard', 'Harness + SRL (Retractable)', 'Harness + Travel Restraint Lanyard'] },
-                    { id: 'manufacturer', label: 'Manufacturer (3M, MSA, etc.)' }, { id: 'model', label: 'Model # / CSA Class' },
-                    { id: 'serial', label: 'Harness Serial / Lot #' }, { id: 'mfgDate', label: 'Date of Manufacture (MM/YYYY)' },
-                    { id: 'lanyardSerial', label: 'Lanyard / SRL Serial #' }
-                ],
-                checklists: [
-                    { title: '1. Labels & Impact Indicators', items: ['CSA Z259.10 label, serial # & mfg date legible', 'Fall / Impact indicators intact (not deployed)', 'Within service life & never arrested a fall'] },
-                    { title: '2. Webbing & Stitching', items: ['No cuts, nicks, fraying, or broken fibers', 'No burns, welding spatter, chemical/UV damage', 'No excessive paint/concrete hiding damage', 'All load-bearing stitching intact (D-rings & buckles)'] },
-                    { title: '3. Hardware & Connecting Device', items: ['D-rings free of cracks, bends, or sharp edges', 'Buckles & keepers lock and release smoothly', 'Snap hooks/carabiners self-close & double-lock', 'Energy absorber pack intact (not torn/deployed)', 'SRL retracts smoothly & brake locks on sharp tug'] }
-                ],
-                footerFields: [{ id: 'safe', label: 'Disposition', type: 'select', opts: ['Pass — Safe for Use', 'Fail — Remove from Service'] }, { id: 'comments', label: 'Defects / Comments', type: 'textarea', full: true }],
-                sigs: [{ id: 'inspector', label: 'Worker / Inspector Signature' }, { id: 'supervisor', label: 'Supervisor Signature (If Failed)' }]
-            },
-            ladder: {
-                col: 'ladders', badge: 'LADDER', color: 'bg-indigo-100 text-indigo-800',
-                title: 'Ladder Pre-Use Inspection', sub: 'Alberta OHS / CSA Z11 (Grade 1A)',
-                alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT USE THIS LADDER. Tag Out of Service immediately.',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'inspector', label: 'Inspector Name' }, { id: 'ladderId', label: 'Ladder ID / Unit #' },
-                    { id: 'type', label: 'Ladder Type', type: 'select', opts: ['Fibreglass Step Ladder (CSA Grade 1A)', 'Fibreglass Extension Ladder', 'Platform / Podium Ladder', 'A-Frame / Multi-Purpose'] },
-                    { id: 'height', label: 'Height (e.g., 6 ft, 8 ft, 24 ft)' }
-                ],
-                checklists: [
-                    { title: '1. Structural & Hardware Check', items: ['Side rails free of cracks, splits, dents, or fiberglass blooming', 'Rungs/steps tight, clean, free of grease/mud/damage', 'Non-slip safety feet/pads intact and gripping properly', 'Spreaders, hinges, rivets & bolts tight and locking fully', 'Extension locks, pulley & rope functional (if extension ladder)', 'CSA Grade 1 / 1A & safety decals legible; non-conductive for electrical work'] }
-                ],
-                footerFields: [{ id: 'safe', label: 'Safe to Use?', type: 'select', opts: ['Yes — Safe', 'No — Tag Out of Service'] }, { id: 'comments', label: 'Notes / Defects', type: 'textarea', full: true }],
-                sigs: [{ id: 'inspector', label: 'Inspector Signature' }]
-            },
-            site_vehicle: {
-                col: 'inspections', badge: 'INSPECTION', color: 'bg-cyan-100 text-cyan-800',
-                title: 'Worksite / Vehicle Inspection', sub: 'Alberta SECOR Regular Inspection',
-                alertMsg: '⚠️ DEFICIENCIES FOUND — Assign corrective actions and due dates below.',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site or Vehicle Unit #', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'inspType', label: 'Inspection Type', type: 'select', opts: ['Worksite / Housekeeping Inspection', 'Commercial Vehicle / Van Pre-Trip', 'Shop / Yard Inspection'] },
-                    { id: 'inspector', label: 'Inspector Name' }, { id: 'odometer', label: 'Odometer / Area Inspected' }
-                ],
-                checklists: [
-                    { title: '1. Worksite / Shop Safety (If Worksite)', items: ['Walkways, exits & work areas clear of trip hazards', 'First aid kit, fire extinguisher & eye wash stocked/accessible', 'OHS legislation, emergency contacts & FLHAs posted on site', 'Electrical cords, GFCIs, tools & panels in safe condition', 'WHMIS / SDS available and chemicals properly labelled', 'PPE worn by all workers on site'] },
-                    { title: '2. Work Vehicle / Van Check (If Vehicle)', items: ['Tires (tread, pressure), lug nuts & body free of damage', 'Headlights, brake lights, signals, horn & wipers working', 'Brakes, steering, mirrors & windshield clear/functional', 'Fluid levels (oil, coolant, washer) OK; no ground leaks', 'Ladders/racks, tools & materials securely tied down', 'Registration, insurance, first aid kit & fire extinguisher in cab'] }
-                ],
-                footerFields: [{ id: 'actions', label: 'Corrective Actions Required (Owner & Due Date)', type: 'textarea', full: true }],
-                sigs: [{ id: 'inspector', label: 'Inspector Signature' }, { id: 'supervisor', label: 'Supervisor Review Signature' }]
-            },
-            loto: {
-                col: 'lotos', badge: 'LOTO', color: 'bg-amber-100 text-amber-800',
-                title: 'Lockout / Tagout & Zero-Energy Log', sub: 'Alberta OHS Code Part 15 / CSA Z460',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'equipment', label: 'Equipment / Panel / Circuit Isolated', full: true },
-                    { id: 'voltage', label: 'Voltage / Energy Sources (Electrical, Stored, etc.)' },
-                    { id: 'isolationPoint', label: 'Isolation Point (Breaker #, Disconnect ID)' },
-                    { id: 'lockNum', label: 'Personal Lock # / Tag ID' },
-                    { id: 'meter', label: 'Voltage Tester Used (Live-Dead-Live Verified?)', type: 'select', opts: ['Yes — Live-Dead-Live Verified 0V', 'No — Do Not Proceed'] },
-                    { id: 'workers', label: 'Authorized Workers Locked On (Names & Lock #s)', type: 'textarea', full: true },
-                    { id: 'removal', label: 'Lock Removal & Re-Energization Verification (Tools clear, guards on, crew notified)', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'tech', label: 'Lead Electrician / Isolator Signature' }, { id: 'supervisor', label: 'Supervisor / Witness Signature' }]
-            },
-            eewp: {
-                col: 'eewps', badge: 'EEWP', color: 'bg-yellow-100 text-yellow-800',
-                title: 'Energized Electrical Work Permit', sub: 'CSA Z462 / Alberta OHS',
-                alertMsg: '⚡ HIGH RISK: Energized work is permitted ONLY when de-energizing introduces additional hazard or is infeasible under CSA Z462.',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'circuit', label: 'Circuit / Equipment & Location' }, { id: 'voltage', label: 'Nominal Voltage & Phase' },
-                    { id: 'justification', label: 'Justification Why Circuit Cannot Be De-Energized', type: 'textarea', full: true },
-                    { id: 'boundaries', label: 'Shock & Arc Flash Boundaries (Limited / Restricted / Arc Flash)' },
-                    { id: 'ppe', label: 'Required Arc-Rated PPE (Cal/cm², Voltage Gloves, Face Shield, Insulated Tools)', type: 'textarea', full: true },
-                    { id: 'controls', label: 'Safe Work Practices, Barricades & Standby Person Name', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'electrician', label: 'Qualified Electrician Signature' }, { id: 'manager', label: 'Management / Owner Approval Signature' }]
-            },
-            rescue: {
-                col: 'rescues', badge: 'RESCUE', color: 'bg-teal-100 text-teal-800',
-                title: 'Fall Protection & Rescue Plan', sub: 'Alberta OHS Code Part 9 (s. 140)',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'location', label: 'Specific Work Area / Elevation' }, { id: 'height', label: 'Working Height (e.g., 6m)' },
-                    { id: 'emsPhone', label: 'Emergency # (911 / Site Security)' }, { id: 'muster', label: 'Muster Point / EMS Gate' },
-                    { id: 'lead', label: 'Designated Rescue Lead' }, { id: 'firstAid', label: 'Designated First Aider' },
-                    { id: 'system', label: 'Fall Protection System', type: 'select', opts: ['Travel Restraint', 'Personal Fall Arrest (PFAS)', 'MEWP + Harness', 'Horizontal / Vertical Lifeline'] },
-                    { id: 'anchor', label: 'Anchor Point (Min 16 kN / 2x MAF)' }, { id: 'clearance', label: 'Confirmed Clearance Below Work' },
-                    { id: 'method', label: 'Primary Rescue Method', type: 'select', opts: ['Self-Rescue / Trauma Straps', '2nd MEWP Assisted Rescue', 'Ladder Assisted Rescue', 'Mechanical Retrieval System', 'External EMS (911)'] },
-                    { id: 'equipment', label: 'Rescue Equipment Staged On-Site', type: 'textarea', full: true },
-                    { id: 'steps', label: 'Step-by-Step Rescue & Suspension Trauma Procedure', type: 'textarea', full: true },
-                    { id: 'crew', label: 'Workers Who Reviewed Plan (Names)', full: true }
-                ],
-                sigs: [{ id: 'lead', label: 'Supervisor / Rescue Lead Signature' }]
-            },
-            hotwork: {
-                col: 'hotworks', badge: 'HOT WORK', color: 'bg-rose-100 text-rose-800',
-                title: 'Hot Work Permit', sub: 'Welding, Grinding, Cutting & Torching',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'location', label: 'Exact Hot Work Location' }, { id: 'workType', label: 'Type of Hot Work (Grinding, Welding, Cadweld, Torch)' },
-                    { id: 'startTime', label: 'Permit Start Time', type: 'time' }, { id: 'endTime', label: 'Permit Expiry Time', type: 'time' },
-                    { id: 'fireWatch', label: 'Designated Fire Watch Name' }
-                ],
-                checklists: [
-                    { title: '1. Fire Prevention Precautions', items: ['Combustibles cleared within 11m (35 ft) or covered with fire blankets', 'ABC Fire Extinguisher (min 20 lb) staged within immediate reach', 'Floor/wall openings & cracks sealed against sparks', 'Atmosphere tested / free of flammable vapours or dust', 'Fire watch assigned during work AND for minimum 60 minutes after completion'] }
-                ],
-                footerFields: [{ id: 'watchComplete', label: '60-Minute Post-Work Fire Watch Completed & Area Cool?', type: 'select', opts: ['Pending', 'Yes — Area Safe & Clear'] }],
-                sigs: [{ id: 'worker', label: 'Worker / Fire Watch Signature' }, { id: 'supervisor', label: 'Supervisor Authorization Signature' }]
-            },
-            confined: {
-                col: 'confineds', badge: 'CONFINED', color: 'bg-slate-200 text-slate-800',
-                title: 'Confined Space Entry Permit', sub: 'Alberta OHS Code Part 5',
-                alertMsg: '⚠️ CONFINED SPACE: Continuous atmospheric monitoring, trained Entry Attendant, and written Rescue Plan are mandatory.',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'spaceId', label: 'Space ID / Location (Vault, Manhole, Pit)' }, { id: 'purpose', label: 'Purpose of Entry' },
-                    { id: 'attendant', label: 'Entry Attendant (Tending Worker) Name' }, { id: 'entrants', label: 'Authorized Entrants (Names)' },
-                    { id: 'gasTest', label: 'Gas Monitor Readings (O2: 19.5-23% | LEL: <10% | H2S | CO)', full: true },
-                    { id: 'ventilation', label: 'Ventilation, Isolation (LOTO) & Communication Method', type: 'textarea', full: true },
-                    { id: 'rescue', label: 'Confined Space Rescue Equipment & Procedure (Tripod/Winch/911)', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'attendant', label: 'Entry Attendant / Entrant Signature' }, { id: 'supervisor', label: 'Entry Supervisor Approval Signature' }]
-            },
-            incident: {
-                col: 'incidents', badge: 'INCIDENT', color: 'bg-red-100 text-red-800',
-                title: 'Incident & Investigation Report', sub: 'Alberta OHS Act Section 33',
-                alertMsg: '🚨 ALBERTA OHS s.33: DO NOT DISTURB SCENE. Report serious injuries/PSIs immediately to Alberta OHS (1-866-415-8690).',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' },
-                    { id: 'type', label: 'Classification', type: 'select', opts: ['Near Miss', 'First Aid', 'Medical Aid (WCB)', 'Lost Time / Modified Work (WCB)', 'Property / Equipment Damage', 'Potentially Serious Incident (PSI - OHS)', 'Serious Injury / Hospitalization (OHS s.33)'] },
-                    { id: 'location', label: 'Exact Location on Site' }, { id: 'worker', label: 'Involved / Injured Worker Name' }, { id: 'witnesses', label: 'Witness Names' },
-                    { id: 'description', label: 'Factual Description of Incident', type: 'textarea', full: true },
-                    { id: 'immediate', label: 'Immediate Actions Taken (First Aid, Scene Secured, OHS/WCB Notified)', type: 'textarea', full: true },
-                    { id: 'rootCause', label: 'Immediate & Root Causes', type: 'textarea', full: true },
-                    { id: 'corrective', label: 'Corrective Actions (Include Responsible Person & Due Date)', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'reporter', label: 'Reported By Signature' }, { id: 'supervisor', label: 'Supervisor / Investigator Signature' }]
-            },
-            witness: {
-                col: 'witnesses', badge: 'WITNESS', color: 'bg-pink-100 text-pink-800',
-                title: 'Witness Statement', sub: 'Alberta OHS Incident Support',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' },
-                    { id: 'name', label: 'Witness Full Name', req: true }, { id: 'phone', label: 'Witness Phone / Contact' },
-                    { id: 'role', label: 'Trade / Employer' }, { id: 'vantage', label: 'Your Exact Location / Distance from Incident' },
-                    { id: 'statement', label: 'Factual Account (What you saw, heard, and experienced before, during, and after)', type: 'textarea', full: true },
-                    { id: 'others', label: 'Other People Present / Equipment / Conditions Observed', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'witness', label: 'Witness Signature (Declaring Statement Accurate)' }, { id: 'interviewer', label: 'Received By / Supervisor Signature' }]
-            },
-            firstaid: {
-                col: 'firstaids', badge: 'FIRST AID', color: 'bg-emerald-100 text-emerald-800',
-                title: 'First Aid Treatment Record', sub: 'Alberta OHS Code Part 11 (Confidential)',
-                alertMsg: '🔒 CONFIDENTIAL MEDICAL RECORD: Retain securely for at least 3 years per Alberta OHS Code Part 11 (s. 183-184).',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'date', label: 'Date of Injury/Illness', type: 'date' }, { id: 'time', label: 'Time of Treatment', type: 'time' },
-                    { id: 'worker', label: 'Injured Worker Name', req: true }, { id: 'firstAider', label: 'First Aider Name & Cert Level' },
-                    { id: 'injury', label: 'Nature & Body Part of Injury / Illness', full: true },
-                    { id: 'treatment', label: 'First Aid Treatment & Supplies Provided', type: 'textarea', full: true },
-                    { id: 'outcome', label: 'Outcome', type: 'select', opts: ['Returned to Regular Work', 'Modified Duties', 'Sent for Medical Aid / Clinic', 'Transported via Ambulance (911)'] }
-                ],
-                sigs: [{ id: 'firstAider', label: 'First Aider Signature' }, { id: 'worker', label: 'Injured Worker Signature' }]
-            },
-            orientation: {
-                col: 'orientations', badge: 'ORIENTATION', color: 'bg-lime-100 text-lime-800',
-                title: 'Employee / Subcontractor / Visitor Orientation', sub: 'Alberta SECOR Element 5',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'orientType', label: 'Orientation Type', type: 'select', opts: ['New Employee Orientation', 'Site-Specific Orientation', 'Subcontractor Orientation', 'Visitor Orientation'] },
-                    { id: 'workerName', label: 'Worker / Visitor Full Name', req: true },
-                    { id: 'role', label: 'Position / Trade / Company' }, { id: 'certs', label: 'Tickets Verified (CSTS 2020, First Aid, MEWP, Fall Pro, WHMIS)' },
-                    { id: 'emergencyContact', label: 'Emergency Contact Name & Phone', full: true }
-                ],
-                checklists: [
-                    { title: '1. Mandatory Alberta OHS & SECOR Orientation Topics', items: ['Corporate Health & Safety Policy & Safety Rules reviewed', 'Alberta OHS Worker Rights (Right to Know, Participate, Refuse Unsafe Work)', 'Violence & Harassment Prevention Policy reviewed', 'Hazard Assessment (FHA / FLHA) & Incident Reporting procedures explained', 'Emergency Response Plan, Muster Point, First Aid & Fire Extinguishers shown', 'Mandatory PPE, Fit-for-Duty & Disciplinary Policy reviewed', 'WHMIS / SDS location & High-Risk Permits (LOTO, Fall Pro, MEWP) explained'] }
-                ],
-                footerFields: [{ id: 'notes', label: 'Additional Site Rules / Notes', type: 'textarea', full: true }],
-                sigs: [{ id: 'worker', label: 'Worker / Visitor Signature' }, { id: 'supervisor', label: 'Orientation Leader / Supervisor Signature' }]
-            },
-            competency: {
-                col: 'competencies', badge: 'COMPETENCY', color: 'bg-green-100 text-green-800',
-                title: 'Task Competency Assessment', sub: 'Alberta OHS / SECOR Element 5',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'workerName', label: 'Worker Name Being Assessed', req: true }, { id: 'assessor', label: 'Competent Assessor / Supervisor Name' },
-                    { id: 'task', label: 'Task / Equipment Assessed (e.g., MEWP, LOTO, Panel Work, Fall Pro)', full: true },
-                    { id: 'certs', label: 'Relevant Certificates / Trade Tickets Verified' },
-                    { id: 'result', label: 'Assessment Result', type: 'select', opts: ['Competent — Authorized to Perform Unsupervised', 'Needs Supervision — Further Training Required', 'Not Competent — Do Not Perform Task'] },
-                    { id: 'observations', label: 'Practical Demonstration Observations & Feedback', type: 'textarea', full: true }
-                ],
-                checklists: [
-                    { title: '1. Competency Verification Criteria', items: ['Worker can identify key hazards & controls for this task', 'Worker demonstrates correct PPE selection, inspection & use', 'Worker follows Safe Work Procedure (SWP) step-by-step safely', 'Worker knows emergency / shut-down / rescue procedures'] }
-                ],
-                sigs: [{ id: 'worker', label: 'Worker Signature' }, { id: 'assessor', label: 'Assessor / Supervisor Signature' }]
-            },
-            fha: {
-                col: 'fhas', badge: 'FHA', color: 'bg-blue-200 text-blue-900',
-                title: 'Formal Hazard Assessment (FHA)', sub: 'Alberta OHS Code Part 2 / SECOR Element 2',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Job Position / Department / Project', req: true },
-                    { id: 'siteAddress', label: 'Site / Office Address', full: true },
-                    { id: 'reviewDate', label: 'Assessment / Annual Review Date', type: 'date' }, { id: 'taskName', label: 'Core Job Task Evaluated' },
-                    { id: 'physical', label: 'Physical Hazards (Electrical, Heights, Noise, Pinch, Lifting)', type: 'textarea', full: true },
-                    { id: 'chemical', label: 'Chemical Hazards (Solvents, PVC Glue, Dust, Silica, Fumes)', type: 'textarea', full: true },
-                    { id: 'biological', label: 'Biological Hazards (Mold, Biohazards, Insects, Bloodborne)', type: 'textarea', full: true },
-                    { id: 'psychosocial', label: 'Psychosocial Hazards (Working Alone, Fatigue, Stress, Violence/Harassment)', type: 'textarea', full: true },
-                    { id: 'controls', label: 'Hierarchy of Controls (Engineering, Administrative, PPE) & Residual Risk', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'preparer', label: 'Prepared By (Supervisor / Owner) Signature' }, { id: 'worker', label: 'Worker / H&S Rep Consultation Signature' }]
-            },
-            drill: {
-                col: 'drills', badge: 'DRILL', color: 'bg-red-200 text-red-900',
-                title: 'Emergency Drill Report', sub: 'Alberta SECOR Element 7 (Annual ERP Test)',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'date', label: 'Drill Date', type: 'date' }, { id: 'drillType', label: 'Drill Type', type: 'select', opts: ['Site Evacuation / Fire Drill', 'Fall Arrest / MEWP Rescue Drill', 'Medical Emergency / First Aid Drill', 'Electrical Contact / Spill Drill'] },
-                    { id: 'duration', label: 'Total Evacuation / Response Time (Minutes)' }, { id: 'participants', label: 'Participants Present (Names)', full: true },
-                    { id: 'summary', label: 'Scenario & What Went Well', type: 'textarea', full: true },
-                    { id: 'deficiencies', label: 'Deficiencies Identified & Corrective Actions (Owner & Due Date)', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'lead', label: 'Drill Coordinator / Supervisor Signature' }]
-            },
-            maintenance: {
-                col: 'maintenances', badge: 'MAINT', color: 'bg-stone-200 text-stone-800',
-                title: 'Preventative Maintenance & Calibration Log', sub: 'Alberta SECOR Element 6',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Equipment / Vehicle / Meter Name', req: true },
-                    { id: 'siteAddress', label: 'Site / Shop Address', full: true },
-                    { id: 'assetId', label: 'Serial # / Unit # / Asset ID' },
-                    { id: 'category', label: 'Asset Category', type: 'select', opts: ['Electrical Test Meter (Calibration)', 'Company Vehicle / Van', 'MEWP / Lift', 'Fall Protection / Harness / SRL', 'Power Tools / Cords / GFCI'] },
-                    { id: 'serviceDate', label: 'Date of Service / Calibration', type: 'date' }, { id: 'nextDue', label: 'Next Service / Calibration Due Date', type: 'date' },
-                    { id: 'vendor', label: 'Serviced / Calibrated By (Vendor or Technician)' },
-                    { id: 'details', label: 'Work Performed / Parts Replaced / Calibration Certificate #', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'tech', label: 'Technician / Supervisor Verification Signature' }]
-            },
-            action_plan: {
-                col: 'action_plans', badge: 'SECOR PLAN', color: 'bg-violet-100 text-violet-800',
-                title: 'Corrective Action Log & SECOR Action Plan', sub: 'Alberta SECOR Element 10 (SMART Goals)',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Audit Year / Source', req: true },
-                    { id: 'siteAddress', label: 'Site / Office Address', full: true },
-                    { id: 'source', label: 'Source of Action', type: 'select', opts: ['Annual SECOR Action Plan (SMART Goal)', 'Worksite / Equipment Inspection', 'Incident Investigation', 'Safety Meeting / Worker Suggestion'] },
-                    { id: 'deficiency', label: 'Deficiency / Area for Improvement Identified', type: 'textarea', full: true },
-                    { id: 'action', label: 'Specific Corrective Action / SMART Goal', type: 'textarea', full: true },
-                    { id: 'owner', label: 'Person Responsible' }, { id: 'dueDate', label: 'Target Completion Date', type: 'date' },
-                    { id: 'status', label: 'Current Status', type: 'select', opts: ['Open / In Progress', 'Completed — Verified'] },
-                    { id: 'completedDate', label: 'Actual Completion Date', type: 'date' }
-                ],
-                sigs: [{ id: 'owner', label: 'Responsible Person Signature' }, { id: 'manager', label: 'Management / Owner Verification Signature' }]
-            },
-            discipline: {
-                col: 'disciplines', badge: 'DISCIPLINE', color: 'bg-zinc-200 text-zinc-900',
-                title: 'Discipline / Refusal of Unsafe Work Record', sub: 'Alberta OHS / SECOR Enforcement',
-                fields: [
-                    { id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true },
-                    { id: 'siteAddress', label: 'Site Address', full: true },
-                    { id: 'recordType', label: 'Record Type', type: 'select', opts: ['Verbal Warning (Safety Rule Violation)', 'Written Warning (Safety Rule Violation)', 'Suspension / Termination', 'Formal Refusal of Unsafe Work (Alberta OHS s. 17)'] },
-                    { id: 'date', label: 'Date', type: 'date' }, { id: 'workerName', label: 'Worker Name', req: true },
-                    { id: 'details', label: 'Factual Description of Rule Violation OR Unsafe Condition Refused', type: 'textarea', full: true },
-                    { id: 'resolution', label: 'Corrective Action, Investigation Findings & Resolution', type: 'textarea', full: true }
-                ],
-                sigs: [{ id: 'worker', label: 'Worker Signature (Acknowledging Receipt)' }, { id: 'supervisor', label: 'Supervisor / Employer Signature' }]
-            }
+            tailgate: { col: 'tailgates', badge: 'TAILGATE', color: 'bg-sky-100 text-sky-800', title: 'Tailgate / Toolbox Meeting', sub: 'Alberta SECOR Safety Communication', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Meeting Date', type: 'date' }, { id: 'leader', label: 'Meeting Leader / Supervisor' }, { id: 'topic', label: 'Main Safety Topic Discussed', full: true }, { id: 'hazards', label: 'Site Hazards, Incidents & Corrective Actions Reviewed', type: 'textarea', full: true }, { id: 'questions', label: 'Worker Concerns / Questions / Suggestions', type: 'textarea', full: true }, { id: 'attendees', label: 'Attendees Present (List All Worker Names)', type: 'textarea', full: true }], sigs: [{ id: 'leader', label: 'Meeting Leader / Supervisor Signature' }] },
+            mewp: { col: 'mewps', badge: 'MEWP', color: 'bg-purple-100 text-purple-800', title: 'MEWP Pre-Use Inspection', sub: 'Alberta OHS / CSA B354', alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT OPERATE THIS MEWP. Remove key, apply Red Out-of-Service Tag, and notify supervisor.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'operator', label: 'Operator Name' }, { id: 'cert', label: 'Operator Ticket / Cert #' }, { id: 'type', label: 'Lift Type', type: 'select', opts: ['Scissor Lift', 'Articulating Boom Lift', 'Telescopic Boom Lift', 'Vertical Mast Lift'] }, { id: 'power', label: 'Power Source', type: 'select', opts: ['Electric', 'Gas', 'Diesel', 'Dual-Fuel / Hybrid'] }, { id: 'makeModel', label: 'Make & Model' }, { id: 'serial', label: 'Unit # / Serial #' }, { id: 'hours', label: 'Hour Meter Reading' }, { id: 'annual', label: 'Annual Inspection Current?', type: 'select', opts: ['Yes', 'No'] }], checklists: [{ title: '1. Documentation & Decals', items: ['Operator Manual present on unit', 'Current Annual Inspection decal verified (<12 mos)', 'Capacity / SWL & wind rating plate legible', 'Safety & control decals legible', 'Emergency Rescue Plan & ground lowering known'] }, { title: '2. Visual & Structural (Machine Off)', items: ['Wheels, tires, lug nuts & rims intact', 'Guardrails, toe boards & entry gate secure', 'Platform floor, extension deck & lock pins OK', 'Harness anchor points undamaged & marked', 'Boom/scissor stack, pins & welds free of cracks', 'Outriggers, stabilizers & pothole guards OK'] }, { title: '3. Power Source & Hydraulics', items: ['Hydraulic fluid OK; no cylinder/hose leaks', 'Power track, hoses & wiring free of chafing', 'Batteries charged, terminals tight, charger OK (Electric)', 'Engine oil, coolant & fuel OK; no leaks (Gas/Diesel)', 'Engine belts & compartment clear of debris (Gas/Diesel)'] }, { title: '4. Operational Controls & Worksite', items: ['Ground & Platform E-Stops function properly', 'Ground controls override Platform controls', 'Emergency / auxiliary lowering system works', 'Deadman / hold-to-run returns to neutral', 'Lift, lower, drive, steer & brakes work smoothly', 'Horn, beacon & tilt/descent alarms work', 'Ground firm/level; overhead power lines cleared'] }], footerFields: [{ id: 'safe', label: 'Safe to Operate?', type: 'select', opts: ['Yes — Safe to Operate', 'No — Tag Out of Service'] }, { id: 'comments', label: 'Defects / Comments', type: 'textarea', full: true }], sigs: [{ id: 'operator', label: 'Operator Signature' }, { id: 'supervisor', label: 'Supervisor Signature (Optional)' }] },
+            harness: { col: 'harnesses', badge: 'HARNESS', color: 'bg-orange-100 text-orange-800', title: 'Harness & Lanyard/SRL Inspection', sub: 'Alberta OHS Part 9 / CSA Z259', alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT USE THIS HARNESS/LANYARD. Remove from service immediately and tag out per Alberta OHS Part 9.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'inspector', label: 'Worker / Inspector Name' }, { id: 'type', label: 'Equipment Type', type: 'select', opts: ['Full Body Harness Only', 'Harness + Energy-Absorbing Lanyard', 'Harness + SRL (Retractable)', 'Harness + Travel Restraint Lanyard'] }, { id: 'manufacturer', label: 'Manufacturer (3M, MSA, etc.)' }, { id: 'model', label: 'Model # / CSA Class' }, { id: 'serial', label: 'Harness Serial / Lot #' }, { id: 'mfgDate', label: 'Date of Manufacture (MM/YYYY)' }, { id: 'lanyardSerial', label: 'Lanyard / SRL Serial #' }], checklists: [{ title: '1. Labels & Impact Indicators', items: ['CSA Z259.10 label, serial # & mfg date legible', 'Fall / Impact indicators intact (not deployed)', 'Within service life & never arrested a fall'] }, { title: '2. Webbing & Stitching', items: ['No cuts, nicks, fraying, or broken fibers', 'No burns, welding spatter, chemical/UV damage', 'No excessive paint/concrete hiding damage', 'All load-bearing stitching intact (D-rings & buckles)'] }, { title: '3. Hardware & Connecting Device', items: ['D-rings free of cracks, bends, or sharp edges', 'Buckles & keepers lock and release smoothly', 'Snap hooks/carabiners self-close & double-lock', 'Energy absorber pack intact (not torn/deployed)', 'SRL retracts smoothly & brake locks on sharp tug'] }], footerFields: [{ id: 'safe', label: 'Disposition', type: 'select', opts: ['Pass — Safe for Use', 'Fail — Remove from Service'] }, { id: 'comments', label: 'Defects / Comments', type: 'textarea', full: true }], sigs: [{ id: 'inspector', label: 'Worker / Inspector Signature' }, { id: 'supervisor', label: 'Supervisor Signature (If Failed)' }] },
+            ladder: { col: 'ladders', badge: 'LADDER', color: 'bg-indigo-100 text-indigo-800', title: 'Ladder Pre-Use Inspection', sub: 'Alberta OHS / CSA Z11 (Grade 1A)', alertMsg: '⚠️ DEFECT IDENTIFIED — DO NOT USE THIS LADDER. Tag Out of Service immediately.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'inspector', label: 'Inspector Name' }, { id: 'ladderId', label: 'Ladder ID / Unit #' }, { id: 'type', label: 'Ladder Type', type: 'select', opts: ['Fibreglass Step Ladder (CSA Grade 1A)', 'Fibreglass Extension Ladder', 'Platform / Podium Ladder', 'A-Frame / Multi-Purpose'] }, { id: 'height', label: 'Height (e.g., 6 ft, 8 ft, 24 ft)' }], checklists: [{ title: '1. Structural & Hardware Check', items: ['Side rails free of cracks, splits, dents, or fiberglass blooming', 'Rungs/steps tight, clean, free of grease/mud/damage', 'Non-slip safety feet/pads intact and gripping properly', 'Spreaders, hinges, rivets & bolts tight and locking fully', 'Extension locks, pulley & rope functional (if extension ladder)', 'CSA Grade 1 / 1A & safety decals legible; non-conductive for electrical work'] }], footerFields: [{ id: 'safe', label: 'Safe to Use?', type: 'select', opts: ['Yes — Safe', 'No — Tag Out of Service'] }, { id: 'comments', label: 'Notes / Defects', type: 'textarea', full: true }], sigs: [{ id: 'inspector', label: 'Inspector Signature' }] },
+            site_vehicle: { col: 'inspections', badge: 'INSPECTION', color: 'bg-cyan-100 text-cyan-800', title: 'Worksite / Vehicle Inspection', sub: 'Alberta SECOR Regular Inspection', alertMsg: '⚠️ DEFICIENCIES FOUND — Assign corrective actions and due dates below.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site or Vehicle Unit #', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'inspType', label: 'Inspection Type', type: 'select', opts: ['Worksite / Housekeeping Inspection', 'Commercial Vehicle / Van Pre-Trip', 'Shop / Yard Inspection'] }, { id: 'inspector', label: 'Inspector Name' }, { id: 'odometer', label: 'Odometer / Area Inspected' }], checklists: [{ title: '1. Worksite / Shop Safety (If Worksite)', items: ['Walkways, exits & work areas clear of trip hazards', 'First aid kit, fire extinguisher & eye wash stocked/accessible', 'OHS legislation, emergency contacts & FLHAs posted on site', 'Electrical cords, GFCIs, tools & panels in safe condition', 'WHMIS / SDS available and chemicals properly labelled', 'PPE worn by all workers on site'] }, { title: '2. Work Vehicle / Van Check (If Vehicle)', items: ['Tires (tread, pressure), lug nuts & body free of damage', 'Headlights, brake lights, signals, horn & wipers working', 'Brakes, steering, mirrors & windshield clear/functional', 'Fluid levels (oil, coolant, washer) OK; no ground leaks', 'Ladders/racks, tools & materials securely tied down', 'Registration, insurance, first aid kit & fire extinguisher in cab'] }], footerFields: [{ id: 'actions', label: 'Corrective Actions Required (Owner & Due Date)', type: 'textarea', full: true }], sigs: [{ id: 'inspector', label: 'Inspector Signature' }, { id: 'supervisor', label: 'Supervisor Review Signature' }] },
+            loto: { col: 'lotos', badge: 'LOTO', color: 'bg-amber-100 text-amber-800', title: 'Lockout / Tagout & Zero-Energy Log', sub: 'Alberta OHS Code Part 15 / CSA Z460', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'equipment', label: 'Equipment / Panel / Circuit Isolated', full: true }, { id: 'voltage', label: 'Voltage / Energy Sources (Electrical, Stored, etc.)' }, { id: 'isolationPoint', label: 'Isolation Point (Breaker #, Disconnect ID)' }, { id: 'lockNum', label: 'Personal Lock # / Tag ID' }, { id: 'meter', label: 'Voltage Tester Used (Live-Dead-Live Verified?)', type: 'select', opts: ['Yes — Live-Dead-Live Verified 0V', 'No — Do Not Proceed'] }, { id: 'workers', label: 'Authorized Workers Locked On (Names & Lock #s)', type: 'textarea', full: true }, { id: 'removal', label: 'Lock Removal & Re-Energization Verification', type: 'textarea', full: true }], sigs: [{ id: 'tech', label: 'Lead Electrician / Isolator Signature' }, { id: 'supervisor', label: 'Supervisor / Witness Signature' }] },
+            eewp: { col: 'eewps', badge: 'EEWP', color: 'bg-yellow-100 text-yellow-800', title: 'Energized Electrical Work Permit', sub: 'CSA Z462 / Alberta OHS', alertMsg: '⚡ HIGH RISK: Energized work is permitted ONLY when de-energizing introduces additional hazard or is infeasible under CSA Z462.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'circuit', label: 'Circuit / Equipment & Location' }, { id: 'voltage', label: 'Nominal Voltage & Phase' }, { id: 'justification', label: 'Justification Why Circuit Cannot Be De-Energized', type: 'textarea', full: true }, { id: 'boundaries', label: 'Shock & Arc Flash Boundaries' }, { id: 'ppe', label: 'Required Arc-Rated PPE (Cal/cm², Gloves, Face Shield)', type: 'textarea', full: true }, { id: 'controls', label: 'Safe Work Practices, Barricades & Standby Person', type: 'textarea', full: true }], sigs: [{ id: 'electrician', label: 'Qualified Electrician Signature' }, { id: 'manager', label: 'Management / Owner Approval Signature' }] },
+            rescue: { col: 'rescues', badge: 'RESCUE', color: 'bg-teal-100 text-teal-800', title: 'Fall Protection & Rescue Plan', sub: 'Alberta OHS Code Part 9 (s. 140)', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'location', label: 'Specific Work Area / Elevation' }, { id: 'height', label: 'Working Height (e.g., 6m)' }, { id: 'emsPhone', label: 'Emergency # (911 / Site Security)' }, { id: 'muster', label: 'Muster Point / EMS Gate' }, { id: 'lead', label: 'Designated Rescue Lead' }, { id: 'firstAid', label: 'Designated First Aider' }, { id: 'system', label: 'Fall Protection System', type: 'select', opts: ['Travel Restraint', 'Personal Fall Arrest (PFAS)', 'MEWP + Harness', 'Horizontal / Vertical Lifeline'] }, { id: 'anchor', label: 'Anchor Point (Min 16 kN / 2x MAF)' }, { id: 'clearance', label: 'Confirmed Clearance Below Work' }, { id: 'method', label: 'Primary Rescue Method', type: 'select', opts: ['Self-Rescue / Trauma Straps', '2nd MEWP Assisted Rescue', 'Ladder Assisted Rescue', 'Mechanical Retrieval System', 'External EMS (911)'] }, { id: 'equipment', label: 'Rescue Equipment Staged On-Site', type: 'textarea', full: true }, { id: 'steps', label: 'Step-by-Step Rescue & Suspension Trauma Procedure', type: 'textarea', full: true }, { id: 'crew', label: 'Workers Who Reviewed Plan (Names)', full: true }], sigs: [{ id: 'lead', label: 'Supervisor / Rescue Lead Signature' }] },
+            hotwork: { col: 'hotworks', badge: 'HOT WORK', color: 'bg-rose-100 text-rose-800', title: 'Hot Work Permit', sub: 'Welding, Grinding, Cutting & Torching', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'location', label: 'Exact Hot Work Location' }, { id: 'workType', label: 'Type of Hot Work' }, { id: 'startTime', label: 'Permit Start Time', type: 'time' }, { id: 'endTime', label: 'Permit Expiry Time', type: 'time' }, { id: 'fireWatch', label: 'Designated Fire Watch Name' }], checklists: [{ title: '1. Fire Prevention Precautions', items: ['Combustibles cleared within 11m (35 ft) or covered', 'ABC Fire Extinguisher (min 20 lb) staged within reach', 'Floor/wall openings sealed against sparks', 'Atmosphere tested / free of flammable vapours', 'Fire watch assigned during work + 60 mins after'] }], footerFields: [{ id: 'watchComplete', label: '60-Minute Post-Work Fire Watch Completed?', type: 'select', opts: ['Pending', 'Yes — Area Safe & Clear'] }], sigs: [{ id: 'worker', label: 'Worker / Fire Watch Signature' }, { id: 'supervisor', label: 'Supervisor Authorization Signature' }] },
+            confined: { col: 'confineds', badge: 'CONFINED', color: 'bg-slate-200 text-slate-800', title: 'Confined Space Entry Permit', sub: 'Alberta OHS Code Part 5', alertMsg: '⚠️ CONFINED SPACE: Continuous atmospheric monitoring, trained Entry Attendant, and written Rescue Plan are mandatory.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'spaceId', label: 'Space ID / Location (Vault, Manhole, Pit)' }, { id: 'purpose', label: 'Purpose of Entry' }, { id: 'attendant', label: 'Entry Attendant Name' }, { id: 'entrants', label: 'Authorized Entrants (Names)' }, { id: 'gasTest', label: 'Gas Monitor Readings (O2 / LEL / H2S / CO)', full: true }, { id: 'ventilation', label: 'Ventilation, Isolation (LOTO) & Comms', type: 'textarea', full: true }, { id: 'rescue', label: 'Confined Space Rescue Equipment & Procedure', type: 'textarea', full: true }], sigs: [{ id: 'attendant', label: 'Entry Attendant / Entrant Signature' }, { id: 'supervisor', label: 'Entry Supervisor Approval Signature' }] },
+            incident: { col: 'incidents', badge: 'INCIDENT', color: 'bg-red-100 text-red-800', title: 'Incident & Investigation Report', sub: 'Alberta OHS Act Section 33', alertMsg: '🚨 ALBERTA OHS s.33: DO NOT DISTURB SCENE. Report serious injuries/PSIs immediately to Alberta OHS (1-866-415-8690).', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' }, { id: 'type', label: 'Classification', type: 'select', opts: ['Near Miss', 'First Aid', 'Medical Aid (WCB)', 'Lost Time / Modified Work (WCB)', 'Property / Equipment Damage', 'Potentially Serious Incident (PSI - OHS)', 'Serious Injury / Hospitalization (OHS s.33)'] }, { id: 'location', label: 'Exact Location on Site' }, { id: 'worker', label: 'Involved / Injured Worker Name' }, { id: 'witnesses', label: 'Witness Names' }, { id: 'description', label: 'Factual Description of Incident', type: 'textarea', full: true }, { id: 'immediate', label: 'Immediate Actions Taken', type: 'textarea', full: true }, { id: 'rootCause', label: 'Immediate & Root Causes', type: 'textarea', full: true }, { id: 'corrective', label: 'Corrective Actions (Owner & Due Date)', type: 'textarea', full: true }], sigs: [{ id: 'reporter', label: 'Reported By Signature' }, { id: 'supervisor', label: 'Supervisor / Investigator Signature' }] },
+            witness: { col: 'witnesses', badge: 'WITNESS', color: 'bg-pink-100 text-pink-800', title: 'Witness Statement', sub: 'Alberta OHS Incident Support', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Incident Date', type: 'date' }, { id: 'time', label: 'Incident Time', type: 'time' }, { id: 'name', label: 'Witness Full Name', req: true }, { id: 'phone', label: 'Witness Phone / Contact' }, { id: 'role', label: 'Trade / Employer' }, { id: 'vantage', label: 'Exact Location / Distance from Incident' }, { id: 'statement', label: 'Factual Account (Before, During, After)', type: 'textarea', full: true }, { id: 'others', label: 'Other People Present / Observations', type: 'textarea', full: true }], sigs: [{ id: 'witness', label: 'Witness Signature (Declaring Accurate)' }, { id: 'interviewer', label: 'Received By / Supervisor Signature' }] },
+            firstaid: { col: 'firstaids', badge: 'FIRST AID', color: 'bg-emerald-100 text-emerald-800', title: 'First Aid Treatment Record', sub: 'Alberta OHS Code Part 11 (Confidential)', alertMsg: '🔒 CONFIDENTIAL MEDICAL RECORD: Retain securely for at least 3 years per Alberta OHS Code Part 11.', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Date of Injury/Illness', type: 'date' }, { id: 'time', label: 'Time of Treatment', type: 'time' }, { id: 'worker', label: 'Injured Worker Name', req: true }, { id: 'firstAider', label: 'First Aider Name & Cert Level' }, { id: 'injury', label: 'Nature & Body Part of Injury / Illness', full: true }, { id: 'treatment', label: 'First Aid Treatment & Supplies Provided', type: 'textarea', full: true }, { id: 'outcome', label: 'Outcome', type: 'select', opts: ['Returned to Regular Work', 'Modified Duties', 'Sent for Medical Aid / Clinic', 'Transported via Ambulance (911)'] }], sigs: [{ id: 'firstAider', label: 'First Aider Signature' }, { id: 'worker', label: 'Injured Worker Signature' }] },
+            orientation: { col: 'orientations', badge: 'ORIENTATION', color: 'bg-lime-100 text-lime-800', title: 'Employee / Subcontractor / Visitor Orientation', sub: 'Alberta SECOR Element 5', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'orientType', label: 'Orientation Type', type: 'select', opts: ['New Employee Orientation', 'Site-Specific Orientation', 'Subcontractor Orientation', 'Visitor Orientation'] }, { id: 'workerName', label: 'Worker / Visitor Full Name', req: true }, { id: 'role', label: 'Position / Trade / Company' }, { id: 'certs', label: 'Tickets Verified (CSTS 2020, First Aid, MEWP, Fall Pro)' }, { id: 'emergencyContact', label: 'Emergency Contact Name & Phone', full: true }], checklists: [{ title: '1. Mandatory Alberta OHS & SECOR Orientation Topics', items: ['Corporate H&S Policy & Safety Rules reviewed', 'Alberta OHS Worker Rights (Know, Participate, Refuse)', 'Violence & Harassment Prevention Policy reviewed', 'FHA / FLHA & Incident Reporting explained', 'ERP, Muster Point, First Aid & Fire Extinguishers shown', 'Mandatory PPE, Fit-for-Duty & Discipline Policy reviewed', 'WHMIS / SDS & High-Risk Permits explained'] }], footerFields: [{ id: 'notes', label: 'Additional Site Rules / Notes', type: 'textarea', full: true }], sigs: [{ id: 'worker', label: 'Worker / Visitor Signature' }, { id: 'supervisor', label: 'Orientation Leader Signature' }] },
+            competency: { col: 'competencies', badge: 'COMPETENCY', color: 'bg-green-100 text-green-800', title: 'Task Competency Assessment', sub: 'Alberta OHS / SECOR Element 5', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'workerName', label: 'Worker Name Being Assessed', req: true }, { id: 'assessor', label: 'Competent Assessor / Supervisor Name' }, { id: 'task', label: 'Task / Equipment Assessed', full: true }, { id: 'certs', label: 'Certificates / Trade Tickets Verified' }, { id: 'result', label: 'Assessment Result', type: 'select', opts: ['Competent — Authorized Unsupervised', 'Needs Supervision — Further Training', 'Not Competent — Do Not Perform'] }, { id: 'observations', label: 'Practical Observations & Feedback', type: 'textarea', full: true }], checklists: [{ title: '1. Competency Verification Criteria', items: ['Identifies key hazards & controls for task', 'Demonstrates correct PPE selection & inspection', 'Follows Safe Work Procedure safely', 'Knows emergency / shut-down / rescue procedures'] }], sigs: [{ id: 'worker', label: 'Worker Signature' }, { id: 'assessor', label: 'Assessor / Supervisor Signature' }] },
+            fha: { col: 'fhas', badge: 'FHA', color: 'bg-blue-200 text-blue-900', title: 'Formal Hazard Assessment (FHA)', sub: 'Alberta OHS Code Part 2 / SECOR Element 2', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Job Position / Department / Project', req: true }, { id: 'siteAddress', label: 'Site / Office Address', full: true }, { id: 'reviewDate', label: 'Assessment / Review Date', type: 'date' }, { id: 'taskName', label: 'Core Job Task Evaluated' }, { id: 'physical', label: 'Physical Hazards', type: 'textarea', full: true }, { id: 'chemical', label: 'Chemical Hazards', type: 'textarea', full: true }, { id: 'biological', label: 'Biological Hazards', type: 'textarea', full: true }, { id: 'psychosocial', label: 'Psychosocial Hazards (Working Alone, Fatigue, Violence)', type: 'textarea', full: true }, { id: 'controls', label: 'Hierarchy of Controls & Residual Risk', type: 'textarea', full: true }], sigs: [{ id: 'preparer', label: 'Prepared By Signature' }, { id: 'worker', label: 'Worker / H&S Rep Consultation Signature' }] },
+            drill: { col: 'drills', badge: 'DRILL', color: 'bg-red-200 text-red-900', title: 'Emergency Drill Report', sub: 'Alberta SECOR Element 7 (Annual ERP Test)', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'date', label: 'Drill Date', type: 'date' }, { id: 'drillType', label: 'Drill Type', type: 'select', opts: ['Site Evacuation / Fire Drill', 'Fall Arrest / MEWP Rescue Drill', 'Medical Emergency / First Aid Drill', 'Electrical Contact / Spill Drill'] }, { id: 'duration', label: 'Total Response Time (Minutes)' }, { id: 'participants', label: 'Participants Present (Names)', full: true }, { id: 'summary', label: 'Scenario & What Went Well', type: 'textarea', full: true }, { id: 'deficiencies', label: 'Deficiencies & Corrective Actions', type: 'textarea', full: true }], sigs: [{ id: 'lead', label: 'Drill Coordinator Signature' }] },
+            maintenance: { col: 'maintenances', badge: 'MAINT', color: 'bg-stone-200 text-stone-800', title: 'Preventative Maintenance & Calibration Log', sub: 'Alberta SECOR Element 6', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Equipment / Vehicle / Meter Name', req: true }, { id: 'siteAddress', label: 'Site / Shop Address', full: true }, { id: 'assetId', label: 'Serial # / Unit # / Asset ID' }, { id: 'category', label: 'Asset Category', type: 'select', opts: ['Electrical Test Meter (Calibration)', 'Company Vehicle / Van', 'MEWP / Lift', 'Fall Protection / Harness / SRL', 'Power Tools / Cords / GFCI'] }, { id: 'serviceDate', label: 'Date of Service / Calibration', type: 'date' }, { id: 'nextDue', label: 'Next Service Due Date', type: 'date' }, { id: 'vendor', label: 'Serviced / Calibrated By' }, { id: 'details', label: 'Work Performed / Calibration Cert #', type: 'textarea', full: true }], sigs: [{ id: 'tech', label: 'Technician / Supervisor Signature' }] },
+            action_plan: { col: 'action_plans', badge: 'SECOR PLAN', color: 'bg-violet-100 text-violet-800', title: 'Corrective Action Log & SECOR Action Plan', sub: 'Alberta SECOR Element 10 (SMART Goals)', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Audit Year / Source', req: true }, { id: 'siteAddress', label: 'Site / Office Address', full: true }, { id: 'source', label: 'Source of Action', type: 'select', opts: ['Annual SECOR Action Plan (SMART Goal)', 'Worksite / Equipment Inspection', 'Incident Investigation', 'Safety Meeting / Worker Suggestion'] }, { id: 'deficiency', label: 'Deficiency / Area for Improvement', type: 'textarea', full: true }, { id: 'action', label: 'Specific Corrective Action / SMART Goal', type: 'textarea', full: true }, { id: 'owner', label: 'Person Responsible' }, { id: 'dueDate', label: 'Target Completion Date', type: 'date' }, { id: 'status', label: 'Current Status', type: 'select', opts: ['Open / In Progress', 'Completed — Verified'] }, { id: 'completedDate', label: 'Actual Completion Date', type: 'date' }], sigs: [{ id: 'owner', label: 'Responsible Person Signature' }, { id: 'manager', label: 'Management Verification Signature' }] },
+            discipline: { col: 'disciplines', badge: 'DISCIPLINE', color: 'bg-zinc-200 text-zinc-900', title: 'Discipline / Refusal of Unsafe Work Record', sub: 'Alberta OHS / SECOR Enforcement', fields: [{ id: 'company', label: 'Company Name' }, { id: 'project', label: 'Project / Site Name', req: true }, { id: 'siteAddress', label: 'Site Address', full: true }, { id: 'recordType', label: 'Record Type', type: 'select', opts: ['Verbal Warning (Safety Rule Violation)', 'Written Warning (Safety Rule Violation)', 'Suspension / Termination', 'Formal Refusal of Unsafe Work (Alberta OHS s. 17)'] }, { id: 'date', label: 'Date', type: 'date' }, { id: 'workerName', label: 'Worker Name', req: true }, { id: 'details', label: 'Factual Description', type: 'textarea', full: true }, { id: 'resolution', label: 'Corrective Action & Resolution', type: 'textarea', full: true }], sigs: [{ id: 'worker', label: 'Worker Signature' }, { id: 'supervisor', label: 'Supervisor / Employer Signature' }] }
         };
 
-        // --- Company Profile Persistence (Firestore + LocalStorage) ---
+        // Populate History Type Filter Dropdown
+        const typeFilterEl = document.getElementById('hist-type-filter');
+        typeFilterEl.insertAdjacentHTML('beforeend', `<option value="FLHA">FLHA</option>` + Object.values(FORM_DEFS).map(d => `<option value="${d.badge}">${d.badge}</option>`).join(''));
+
+        // =====================================================================
+        // PHOTO ATTACHMENTS (COMPRESSED FOR FIRESTORE & EMBEDDED IN PDF)
+        // =====================================================================
+        window.handlePhotoUpload = function(event, target) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const list = target === 'flha' ? flhaPhotos : dynPhotos;
+            if (list.length >= 4) { showToast("Max 4 photos per form.", true); event.target.value = ''; return; }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 800;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const compressed = c.toDataURL('image/jpeg', 0.65);
+                    list.push(compressed);
+                    renderPhotos(target);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        window.removePhoto = function(target, idx) {
+            if (target === 'flha') flhaPhotos.splice(idx, 1);
+            else dynPhotos.splice(idx, 1);
+            renderPhotos(target);
+        };
+
+        function renderPhotos(target) {
+            const list = target === 'flha' ? flhaPhotos : dynPhotos;
+            const el = document.getElementById(`${target}-photos-preview`);
+            if (!el) return;
+            el.innerHTML = list.map((src, i) => `
+                <div class="relative rounded overflow-hidden border bg-gray-100 h-24">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removePhoto('${target}', ${i})" class="absolute top-1 right-1 bg-red-600 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center">×</button>
+                </div>`).join('');
+        }
+
+        // =====================================================================
+        // ACTIVE JOBSITES PRESETS
+        // =====================================================================
+        async function loadJobsites() {
+            if (!currentUser) return;
+            try {
+                const snap = await getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'jobsites'), orderBy("name")));
+                savedJobsites = [];
+                snap.forEach(s => savedJobsites.push({ id: s.id, ...s.data() }));
+                populateJobsiteDropdowns();
+                renderJobsitesList();
+            } catch (e) { console.error("Jobsites error:", e); }
+        }
+
+        function populateJobsiteDropdowns() {
+            const opts = `<option value="">-- Select Saved Jobsite --</option>` + savedJobsites.map((j, i) => `<option value="${i}">${j.name} (${j.address})</option>`).join('');
+            const fSel = document.getElementById('flha-jobsite-select');
+            const dSel = document.getElementById('dyn-jobsite-select');
+            if (fSel) fSel.innerHTML = opts;
+            if (dSel) dSel.innerHTML = opts;
+        }
+
+        window.applyJobsiteToFlha = function(idx) {
+            if (idx === '') return;
+            const j = savedJobsites[idx];
+            if (!j) return;
+            document.getElementById('project-name').value = j.name || '';
+            document.getElementById('site-address').value = j.address || '';
+            if (j.emergency) document.getElementById('emergency-number').value = j.emergency;
+            if (j.muster) document.getElementById('muster-point').value = j.muster;
+            showToast(`Loaded jobsite: ${j.name}`);
+        };
+
+        window.applyJobsiteToDyn = function(idx) {
+            if (idx === '') return;
+            const j = savedJobsites[idx];
+            if (!j) return;
+            if (document.getElementById('dyn-f-project')) document.getElementById('dyn-f-project').value = j.name || '';
+            if (document.getElementById('dyn-f-siteAddress')) document.getElementById('dyn-f-siteAddress').value = j.address || '';
+            if (j.emergency && document.getElementById('dyn-f-emsPhone')) document.getElementById('dyn-f-emsPhone').value = j.emergency;
+            if (j.muster && document.getElementById('dyn-f-muster')) document.getElementById('dyn-f-muster').value = j.muster;
+            showToast(`Loaded jobsite: ${j.name}`);
+        };
+
+        window.addJobsite = async function(btn) {
+            const name = v('js-name').trim(), address = v('js-address').trim();
+            if (!name || !address) return showToast("Enter Jobsite Name and Site Address.", true);
+            const ref = doc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'jobsites'));
+            const data = { name, address, emergency: v('js-emergency').trim(), muster: v('js-muster').trim(), createdAt: new Date() };
+            if (!navigator.onLine) setDoc(ref, data).catch(console.error);
+            else await setDoc(ref, data);
+            ['js-name', 'js-address', 'js-emergency', 'js-muster'].forEach(id => document.getElementById(id).value = '');
+            showToast("Jobsite saved!");
+            loadJobsites();
+        };
+
+        window.deleteJobsite = async function(id) {
+            if (!confirm("Delete this saved jobsite?")) return;
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'jobsites', id);
+            if (!navigator.onLine) deleteDoc(ref).catch(console.error);
+            else await deleteDoc(ref);
+            showToast("Jobsite deleted.");
+            loadJobsites();
+        };
+
+        function renderJobsitesList() {
+            const el = document.getElementById('jobsites-list');
+            if (!el) return;
+            if (!savedJobsites.length) { el.innerHTML = '<div class="text-gray-400 text-center py-3">No active jobsites saved yet.</div>'; return; }
+            el.innerHTML = savedJobsites.map(j => `
+                <div class="bg-gray-50 p-3 rounded border flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-gray-800">${j.name}</div>
+                        <div class="text-xs text-gray-600">${j.address}</div>
+                        <div class="text-xs text-gray-400">${j.emergency ? 'EMS: ' + j.emergency : ''} ${j.muster ? ' | Muster: ' + j.muster : ''}</div>
+                    </div>
+                    <button onclick="deleteJobsite('${j.id}')" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
+                </div>`).join('');
+        }
+
+        // =====================================================================
+        // TRAINING & TICKET EXPIRY MATRIX
+        // =====================================================================
+        function getTicketStatus(expiryStr) {
+            if (!expiryStr) return { label: 'NO EXPIRY', cls: 'bg-green-100 text-green-800', state: 'ok' };
+            const diffDays = Math.ceil((new Date(expiryStr + 'T23:59:59') - new Date()) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return { label: `EXPIRED (${Math.abs(diffDays)}d ago)`, cls: 'bg-red-100 text-red-800', state: 'expired' };
+            if (diffDays <= 30) return { label: `EXPIRES IN ${diffDays}d`, cls: 'bg-yellow-100 text-yellow-800', state: 'soon' };
+            return { label: `VALID (${expiryStr})`, cls: 'bg-green-100 text-green-800', state: 'ok' };
+        }
+
+        async function loadTickets() {
+            if (!currentUser) return;
+            try {
+                const snap = await getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'tickets'), orderBy("worker")));
+                savedTickets = [];
+                snap.forEach(s => savedTickets.push({ id: s.id, ...s.data() }));
+                renderTicketsList();
+                updateDashboardTicketAlert();
+            } catch (e) { console.error("Tickets error:", e); }
+        }
+
+        function updateDashboardTicketAlert() {
+            let expired = 0, soon = 0;
+            savedTickets.forEach(t => {
+                const st = getTicketStatus(t.expiry).state;
+                if (st === 'expired') expired++;
+                else if (st === 'soon') soon++;
+            });
+            const box = document.getElementById('dash-ticket-alert');
+            const txt = document.getElementById('dash-ticket-alert-text');
+            if (expired > 0 || soon > 0) {
+                box.classList.remove('hidden');
+                txt.innerText = `${expired} expired ticket(s) and ${soon} expiring within 30 days.`;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        window.addTicket = async function() {
+            const worker = v('tk-worker').trim(), cert = v('tk-cert');
+            if (!worker || !cert) return showToast("Enter Worker Name and Certificate.", true);
+            const ref = doc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'tickets'));
+            const data = { worker, cert, number: v('tk-number').trim(), expiry: v('tk-expiry'), createdAt: new Date() };
+            if (!navigator.onLine) setDoc(ref, data).catch(console.error);
+            else await setDoc(ref, data);
+            ['tk-worker', 'tk-cert', 'tk-number', 'tk-expiry'].forEach(id => document.getElementById(id).value = '');
+            showToast("Ticket saved!");
+            loadTickets();
+        };
+
+        window.deleteTicket = async function(id) {
+            if (!confirm("Delete this training ticket?")) return;
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'tickets', id);
+            if (!navigator.onLine) deleteDoc(ref).catch(console.error);
+            else await deleteDoc(ref);
+            showToast("Ticket deleted.");
+            loadTickets();
+        };
+
+        function renderTicketsList() {
+            const el = document.getElementById('tickets-list');
+            if (!el) return;
+            if (!savedTickets.length) { el.innerHTML = '<div class="text-gray-400 text-center py-3">No worker tickets recorded yet.</div>'; return; }
+            el.innerHTML = savedTickets.map(t => {
+                const st = getTicketStatus(t.expiry);
+                return `
+                <div class="bg-gray-50 p-3 rounded border flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-gray-800">${t.worker} — <span class="text-blue-900">${t.cert}</span></div>
+                        <div class="text-xs text-gray-500">${t.number ? 'Cert #: ' + t.number : 'No Cert # listed'}</div>
+                        <span class="inline-block mt-1 px-2 py-0.5 rounded text-xs font-bold ${st.cls}">${st.label}</span>
+                    </div>
+                    <button onclick="deleteTicket('${t.id}')" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
+                </div>`;
+            }).join('');
+        }
+
+        // =====================================================================
+        // COMPANY PROFILE PERSISTENCE
+        // =====================================================================
         function applyProfileToUI(p) {
             userProfile = p || {};
             document.getElementById('profile-company').value = userProfile.company || '';
@@ -826,150 +853,155 @@
             document.getElementById('profile-email').value = userProfile.email || '';
             document.getElementById('profile-phone').value = userProfile.phone || '';
             document.getElementById('profile-manager').value = userProfile.manager || '';
-
             document.getElementById('dash-company-name').innerText = userProfile.company || 'Silver Plains Electric';
-            document.getElementById('dash-company-sub').innerText = userProfile.manager
-                ? `Safety Manager: ${userProfile.manager}`
-                : 'Alberta OHS & SECOR Compliance';
+            document.getElementById('dash-company-sub').innerText = userProfile.manager ? `Safety Manager: ${userProfile.manager}` : 'Alberta OHS & SECOR Compliance';
         }
 
         async function loadProfile() {
             if (!currentUser) return;
             const cacheKey = `profile_${currentUser.uid}`;
-            try {
-                const cached = localStorage.getItem(cacheKey);
-                if (cached) applyProfileToUI(JSON.parse(cached));
-            } catch (_) {}
-
+            try { const cached = localStorage.getItem(cacheKey); if (cached) applyProfileToUI(JSON.parse(cached)); } catch (_) {}
             try {
                 const snap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'company'));
-                if (snap.exists()) {
-                    const data = snap.data();
-                    localStorage.setItem(cacheKey, JSON.stringify(data));
-                    applyProfileToUI(data);
-                }
-            } catch (e) {
-                console.error("Profile load error:", e);
-            }
+                if (snap.exists()) { const data = snap.data(); localStorage.setItem(cacheKey, JSON.stringify(data)); applyProfileToUI(data); }
+            } catch (e) { console.error("Profile load error:", e); }
         }
 
         window.saveProfile = async function(btnEl) {
             if (!currentUser) return showToast("Please login first.", true);
             const orig = btnEl ? btnEl.innerText : "Save Profile";
             if (btnEl) btnEl.innerText = "Saving...";
-
-            const data = {
-                company: v('profile-company'),
-                address: v('profile-address'),
-                email: v('profile-email'),
-                phone: v('profile-phone'),
-                manager: v('profile-manager'),
-                updatedAt: new Date().toISOString()
-            };
-
+            const data = { company: v('profile-company'), address: v('profile-address'), email: v('profile-email'), phone: v('profile-phone'), manager: v('profile-manager'), updatedAt: new Date().toISOString() };
             localStorage.setItem(`profile_${currentUser.uid}`, JSON.stringify(data));
             applyProfileToUI(data);
-
             const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'company');
             try {
-                if (!navigator.onLine) {
-                    setDoc(ref, data, { merge: true }).catch(console.error);
-                    showToast("Profile saved offline! Will sync when online.");
-                } else {
-                    await setDoc(ref, data, { merge: true });
-                    showToast("Company Profile Saved!");
-                }
+                if (!navigator.onLine) { setDoc(ref, data, { merge: true }).catch(console.error); showToast("Profile saved offline!"); }
+                else { await setDoc(ref, data, { merge: true }); showToast("Company Profile Saved!"); }
                 switchView('dashboard');
-            } catch (e) {
-                console.error(e);
-                showToast("Error saving profile: " + e.message, true);
-            } finally {
-                if (btnEl) btnEl.innerText = orig;
-            }
+            } catch (e) { showToast("Error: " + e.message, true); }
+            finally { if (btnEl) btnEl.innerText = orig; }
         };
 
-        // --- Fetch All Forms (Shared by Dashboard & History) ---
+        // =====================================================================
+        // DASHBOARD & HISTORY (SEARCH, FILTER & DELETE)
+        // =====================================================================
         async function fetchAllSavedForms() {
-            const sources = [
-                { key: 'flha', col: 'flhas', badge: 'FLHA', color: 'bg-blue-100 text-blue-800' },
-                ...Object.entries(FORM_DEFS).map(([key, d]) => ({ key, col: d.col, badge: d.badge, color: d.color }))
-            ];
-            const snaps = await Promise.all(
-                sources.map(s => getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, s.col), orderBy("updatedAt", "desc"))))
-            );
+            const sources = [{ key: 'flha', col: 'flhas', badge: 'FLHA', color: 'bg-blue-100 text-blue-800' }, ...Object.entries(FORM_DEFS).map(([key, d]) => ({ key, col: d.col, badge: d.badge, color: d.color }))];
+            const snaps = await Promise.all(sources.map(s => getDocs(query(collection(db, 'artifacts', appId, 'users', currentUser.uid, s.col), orderBy("updatedAt", "desc")))));
             const all = [];
             snaps.forEach((snap, idx) => snap.forEach(docS => all.push({ id: docS.id, ...sources[idx], ...docS.data() })));
             all.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+            cachedHistory = all;
             return all;
         }
 
         async function loadDashboard() {
             if (!currentUser) return;
-            const listEl = document.getElementById('dash-recent-list');
-            const loading = document.getElementById('dash-recent-loading');
-            listEl.innerHTML = '';
-            loading.classList.remove('hidden');
-
+            const listEl = document.getElementById('dash-recent-list'), loading = document.getElementById('dash-recent-loading');
+            listEl.innerHTML = ''; loading.classList.remove('hidden');
             try {
                 const all = await fetchAllSavedForms();
                 loading.classList.add('hidden');
-
                 const todayStr = new Date().toLocaleDateString();
                 let completed = 0, drafts = 0, today = 0;
                 all.forEach(d => {
                     if (d.status === 'completed') completed++; else drafts++;
                     if (d.updatedAt && new Date(d.updatedAt.seconds * 1000).toLocaleDateString() === todayStr) today++;
                 });
-
                 document.getElementById('stat-total').innerText = all.length;
                 document.getElementById('stat-completed').innerText = completed;
                 document.getElementById('stat-drafts').innerText = drafts;
                 document.getElementById('stat-today').innerText = today;
 
-                if (!all.length) {
-                    listEl.innerHTML = '<div class="text-center text-gray-400 text-sm py-3">No forms saved yet. Tap a button above to start!</div>';
-                    return;
-                }
-
+                if (!all.length) { listEl.innerHTML = '<div class="text-center text-gray-400 text-sm py-3">No forms saved yet.</div>'; return; }
                 all.slice(0, 5).forEach(d => {
                     const stColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
                     const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
                     const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
                     const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
-                    listEl.insertAdjacentHTML('beforeend', `
-                        <div class="bg-gray-50 p-3 rounded border flex justify-between items-center">
-                            <div>
-                                <div class="font-bold text-sm text-gray-800">${title}</div>
-                                ${addr ? `<div class="text-xs text-gray-500">${addr}</div>` : ''}
-                                <div class="flex items-center space-x-2 mt-1">
-                                    <span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span>
-                                    <span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span>
-                                    <span class="text-xs text-gray-400">${dt}</span>
-                                </div>
-                            </div>
-                            <button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">
-                                ${d.status === 'completed' ? 'View' : 'Edit'}
-                            </button>
-                        </div>
-                    `);
+                    listEl.insertAdjacentHTML('beforeend', `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-sm text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-500">${addr}</div>` : ''}<div class="flex items-center space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span><span class="text-xs text-gray-400">${dt}</span></div></div><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button></div>`);
                 });
-            } catch (e) {
-                loading.innerText = "Error loading dashboard: " + e.message;
-            }
+            } catch (e) { loading.innerText = "Error: " + e.message; }
         }
 
-        // --- Dynamic Form Renderer ---
+        async function loadHistory() {
+            if (!currentUser) return;
+            document.getElementById('history-loading').classList.remove('hidden');
+            document.getElementById('history-list').innerHTML = '';
+            try {
+                await fetchAllSavedForms();
+                document.getElementById('history-loading').classList.add('hidden');
+                renderHistoryList();
+            } catch (e) { document.getElementById('history-loading').innerText = "Error: " + e.message; }
+        }
+
+        window.renderHistoryList = function() {
+            const listEl = document.getElementById('history-list');
+            const q = (v('hist-search') || '').toLowerCase();
+            const typeF = v('hist-type-filter');
+            const statusF = v('hist-status-filter');
+
+            const filtered = cachedHistory.filter(d => {
+                if (typeF !== 'ALL' && d.badge !== typeF) return false;
+                if (statusF !== 'ALL' && (d.status || 'draft') !== statusF) return false;
+                if (q) {
+                    const hay = `${d.data?.fields?.project || ''} ${d.data?.fields?.siteAddress || ''} ${d.data?.details?.project || ''} ${d.data?.details?.address || ''} ${d.badge}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (!filtered.length) { listEl.innerHTML = '<div class="text-center text-gray-500 py-4 text-sm">No matching forms found.</div>'; return; }
+            listEl.innerHTML = filtered.map(d => {
+                const stColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+                const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
+                const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
+                const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
+                return `
+                <div class="bg-gray-50 p-3 rounded border flex justify-between items-center gap-2">
+                    <div>
+                        <div class="font-bold text-gray-800">${title}</div>
+                        ${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}
+                        <div class="text-xs text-gray-500">Updated: ${dt}</div>
+                        <div class="flex space-x-2 mt-1">
+                            <span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button>
+                        <button class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-bold hover:bg-red-200" onclick="window.deleteSavedDoc('${d.col}', '${d.id}')">Delete</button>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        window.deleteSavedDoc = async function(col, id) {
+            if (!confirm("Permanently delete this saved form?")) return;
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, col, id);
+            if (!navigator.onLine) deleteDoc(ref).catch(console.error);
+            else await deleteDoc(ref);
+            showToast("Form deleted.");
+            loadHistory();
+        };
+
+        // =====================================================================
+        // DYNAMIC FORM RENDERER
+        // =====================================================================
         window.openDynamicForm = function(key, savedDocId = null, savedData = null, savedStatus = null) {
             activeDynKey = key;
+            dynPhotos = savedData?.photos ? [...savedData.photos] : [];
             const def = FORM_DEFS[key];
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
-            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets'].forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('view-dynamic').classList.remove('hidden');
 
             document.getElementById('header-title').innerText = def.title;
             document.getElementById('header-subtitle').innerText = def.sub;
             document.getElementById('dyn-doc-id').value = savedDocId || '';
+            document.getElementById('dyn-jobsite-select').value = '';
 
             const sb = document.getElementById('dyn-status-bar');
             if (savedStatus) {
@@ -979,11 +1011,9 @@
             } else { sb.classList.add('hidden'); }
 
             const alertEl = document.getElementById('dyn-alert');
-            if (def.alertMsg && (key === 'eewp' || key === 'confined' || key === 'firstaid')) {
-                alertEl.innerText = def.alertMsg; alertEl.classList.remove('hidden');
-            } else { alertEl.classList.add('hidden'); }
+            if (def.alertMsg && (key === 'eewp' || key === 'confined' || key === 'firstaid')) { alertEl.innerText = def.alertMsg; alertEl.classList.remove('hidden'); }
+            else { alertEl.classList.add('hidden'); }
 
-            const body = document.getElementById('dyn-form-body');
             const renderField = (f) => {
                 const span = f.full ? 'md:col-span-2' : '';
                 if (f.type === 'textarea') return `<div class="${span}"><label class="block text-xs font-bold text-gray-500 uppercase mb-1">${f.label}</label><textarea id="dyn-f-${f.id}" rows="3" class="w-full p-2 border rounded bg-gray-50"></textarea></div>`;
@@ -996,91 +1026,54 @@
             if (def.checklists) {
                 def.checklists.forEach((sec, sIdx) => {
                     const secId = `dyn-sec-${sIdx}`;
-                    const itemsHtml = sec.items.map((it, iIdx) => `
-                        <div class="py-3 border-b border-gray-100 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span class="text-sm text-gray-800">${it}</span>
-                            <div class="flex space-x-3 shrink-0 text-xs font-bold">
-                                <label class="flex items-center space-x-1 text-green-700"><input type="radio" name="dyn_c_${sIdx}_${iIdx}" value="OK" onchange="checkDynAlert()"><span>OK</span></label>
-                                <label class="flex items-center space-x-1 text-red-600"><input type="radio" name="dyn_c_${sIdx}_${iIdx}" value="DEFECT" onchange="checkDynAlert()"><span>DEFECT</span></label>
-                                <label class="flex items-center space-x-1 text-gray-500"><input type="radio" name="dyn_c_${sIdx}_${iIdx}" value="N/A" onchange="checkDynAlert()"><span>N/A</span></label>
-                            </div>
-                        </div>`).join('');
+                    const itemsHtml = sec.items.map((it, iIdx) => `<div class="py-3 border-b border-gray-100 last:border-b-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><span class="text-sm text-gray-800">${it}</span><div class="flex space-x-3 shrink-0 text-xs font-bold"><label class="flex items-center space-x-1 text-green-700"><input type="radio" name="dyn_c_${sIdx}_${iIdx}" value="OK" onchange="checkDynAlert()"><span>OK</span></label><label class="flex items-center space-x-1 text-red-600"><input type="radio" name="dyn_c_${sIdx}_${iIdx}" value="DEFECT" onchange="checkDynAlert()"><span>DEFECT</span></label><label class="flex items-center space-x-1 text-gray-500"><input type="radio" name="dyn_c_${sIdx}_${iIdx}" value="N/A" onchange="checkDynAlert()"><span>N/A</span></label></div></div>`).join('');
                     html += `<div class="bg-white rounded-lg shadow-sm overflow-hidden"><div class="section-header p-4 flex justify-between items-center bg-gray-50" onclick="toggleSection('${secId}')"><h3 class="font-semibold text-blue-900">${sec.title}</h3><span class="text-2xl text-blue-500">+</span></div><div id="${secId}" class="accordion-content px-4 bg-white"><div class="pt-3 pb-1 flex justify-end"><button type="button" onclick="markDynSecOk(${sIdx})" class="text-xs bg-green-100 text-green-800 font-bold px-3 py-1 rounded">✓ Mark Section OK</button></div><div class="pb-3">${itemsHtml}</div></div></div>`;
                 });
             }
-
-            if (def.footerFields) {
-                html += `<section class="bg-white p-4 rounded-lg shadow-sm"><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${def.footerFields.map(renderField).join('')}</div></section>`;
-            }
+            if (def.footerFields) html += `<section class="bg-white p-4 rounded-lg shadow-sm"><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${def.footerFields.map(renderField).join('')}</div></section>`;
 
             html += `<section class="bg-white p-4 rounded-lg shadow-sm space-y-5"><h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Signatures</h2>`;
             def.sigs.forEach(s => {
                 html += `<div class="bg-gray-50 p-3 rounded border"><label class="block text-xs font-bold text-gray-500 uppercase mb-1">${s.label}</label><input type="text" id="dyn-signame-${s.id}" placeholder="Printed Name" class="w-full p-2 mb-2 border rounded bg-white"><canvas id="dyn-sig-${s.id}" class="signature-pad"></canvas><div class="flex justify-between mt-2"><button onclick="clearPad('dyn-sig-${s.id}')" class="text-xs text-red-500 underline">Clear</button><button onclick="submitSignature('dyn-ts-${s.id}')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Submit Signature</button></div><div id="dyn-ts-${s.id}" class="text-xs text-gray-500 mt-2 font-mono text-right h-4"></div></div>`;
             });
             html += `</section>`;
-            body.innerHTML = html;
+            document.getElementById('dyn-form-body').innerHTML = html;
+            renderPhotos('dyn');
 
             Object.keys(pads).forEach(k => { if (k.startsWith('dyn-sig-')) delete pads[k]; });
             setTimeout(() => {
                 def.sigs.forEach(s => initPad(`dyn-sig-${s.id}`));
-                if (savedData) {
-                    populateDynamicData(def, savedData);
-                } else {
-                    if (userProfile.company && document.getElementById('dyn-f-company')) document.getElementById('dyn-f-company').value = userProfile.company;
-                }
+                if (savedData) populateDynamicData(def, savedData);
+                else if (userProfile.company && document.getElementById('dyn-f-company')) document.getElementById('dyn-f-company').value = userProfile.company;
             }, 60);
         };
 
-        window.markDynSecOk = (sIdx) => {
-            FORM_DEFS[activeDynKey].checklists[sIdx].items.forEach((_, iIdx) => {
-                const r = document.querySelector(`input[name="dyn_c_${sIdx}_${iIdx}"][value="OK"]`);
-                if (r) r.checked = true;
-            });
-            checkDynAlert();
-        };
-
+        window.markDynSecOk = (sIdx) => { FORM_DEFS[activeDynKey].checklists[sIdx].items.forEach((_, iIdx) => { const r = document.querySelector(`input[name="dyn_c_${sIdx}_${iIdx}"][value="OK"]`); if (r) r.checked = true; }); checkDynAlert(); };
         window.checkDynAlert = () => {
             const def = FORM_DEFS[activeDynKey];
             if (!def?.alertMsg || activeDynKey === 'eewp' || activeDynKey === 'confined' || activeDynKey === 'firstaid') return;
-            const hasDefect = document.querySelector('#dyn-form-body input[value="DEFECT"]:checked');
-            const safeVal = document.getElementById('dyn-f-safe')?.value || '';
-            const incType = document.getElementById('dyn-f-type')?.value || '';
-            const show = hasDefect || safeVal.includes('No') || safeVal.includes('Fail') || incType.includes('OHS');
+            const show = document.querySelector('#dyn-form-body input[value="DEFECT"]:checked') || (v('dyn-f-safe').includes('No') || v('dyn-f-safe').includes('Fail') || v('dyn-f-type').includes('OHS'));
             const alertEl = document.getElementById('dyn-alert');
-            alertEl.innerText = def.alertMsg;
-            alertEl.classList.toggle('hidden', !show);
+            alertEl.innerText = def.alertMsg; alertEl.classList.toggle('hidden', !show);
         };
 
         function getDynamicData() {
-            const def = FORM_DEFS[activeDynKey];
-            const fields = {};
-            [...def.fields, ...(def.footerFields || [])].forEach(f => { fields[f.id] = document.getElementById(`dyn-f-${f.id}`)?.value || ''; });
-            const checks = {};
+            const def = FORM_DEFS[activeDynKey], fields = {}, checks = {}, sigs = {};
+            [...def.fields, ...(def.footerFields || [])].forEach(f => { fields[f.id] = v(`dyn-f-${f.id}`); });
             if (def.checklists) def.checklists.forEach((s, si) => s.items.forEach((_, ii) => { checks[`dyn_c_${si}_${ii}`] = document.querySelector(`input[name="dyn_c_${si}_${ii}"]:checked`)?.value || 'Not Checked'; }));
-            const sigs = {};
-            def.sigs.forEach(s => {
-                const pad = pads[`dyn-sig-${s.id}`];
-                sigs[s.id] = { name: document.getElementById(`dyn-signame-${s.id}`)?.value || '', ts: document.getElementById(`dyn-ts-${s.id}`)?.innerText || '', sig: (pad && !pad.isEmpty()) ? pad.toDataURL() : '' };
-            });
-            return { fields, checks, sigs };
+            def.sigs.forEach(s => { const p = pads[`dyn-sig-${s.id}`]; sigs[s.id] = { name: v(`dyn-signame-${s.id}`), ts: document.getElementById(`dyn-ts-${s.id}`)?.innerText || '', sig: (p && !p.isEmpty()) ? p.toDataURL() : '' }; });
+            return { fields, checks, sigs, photos: dynPhotos };
         }
 
         function populateDynamicData(def, data) {
             if (data.fields) Object.entries(data.fields).forEach(([k, val]) => { const el = document.getElementById(`dyn-f-${k}`); if (el) el.value = val; });
             if (data.checks) Object.entries(data.checks).forEach(([k, val]) => { const r = document.querySelector(`input[name="${k}"][value="${val}"]`); if (r) r.checked = true; });
-            if (data.sigs) def.sigs.forEach(s => {
-                const sd = data.sigs[s.id];
-                if (!sd) return;
-                document.getElementById(`dyn-signame-${s.id}`).value = sd.name || '';
-                document.getElementById(`dyn-ts-${s.id}`).innerText = sd.ts || '';
-                if (sd.sig && pads[`dyn-sig-${s.id}`]) pads[`dyn-sig-${s.id}`].fromDataURL(sd.sig);
-            });
+            if (data.sigs) def.sigs.forEach(s => { const sd = data.sigs[s.id]; if (!sd) return; document.getElementById(`dyn-signame-${s.id}`).value = sd.name || ''; document.getElementById(`dyn-ts-${s.id}`).innerText = sd.ts || ''; if (sd.sig && pads[`dyn-sig-${s.id}`]) pads[`dyn-sig-${s.id}`].fromDataURL(sd.sig); });
             checkDynAlert();
         }
 
         window.saveDynamic = async function(status, btnEl) {
-            const def = FORM_DEFS[activeDynKey];
-            const orig = btnEl.innerText;
+            const def = FORM_DEFS[activeDynKey], orig = btnEl.innerText;
             if (!currentUser) return showToast("Please login first.", true);
             const dataObj = getDynamicData();
             if (status === 'completed') {
@@ -1096,7 +1089,7 @@
             const rows = [...def.fields, ...(def.footerFields || [])].map(f => [f.label, d.fields[f.id] || 'N/A']);
             if (def.checklists) def.checklists.forEach((s, si) => s.items.forEach((it, ii) => rows.push([it, d.checks[`dyn_c_${si}_${ii}`]])));
             const sigs = def.sigs.map(s => ({ label: s.label, name: d.sigs[s.id].name, ts: d.sigs[s.id].ts, sig: d.sigs[s.id].sig }));
-            simplePdf(`${def.title} (${def.sub})`, rows, sigs, `${def.badge}_Report.pdf`);
+            simplePdf(`${def.title}`, def.sub, rows, sigs, dynPhotos, `${def.badge}_Report.pdf`);
         };
 
         document.getElementById('dyn-email-link').addEventListener('click', function() {
@@ -1106,7 +1099,9 @@
             this.href = `mailto:?subject=${encodeURIComponent(`${def.title} - ${proj}${addr} - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached safety document.\n\n[Attach downloaded PDF manually]")}`;
         });
 
-        // --- Offline, Toast, Auth, Clock ---
+        // =====================================================================
+        // CORE AUTH, CLOCK, ROUTING & PDF ENGINE (WITH COMPANY LOGO + PHOTOS)
+        // =====================================================================
         const offlineBanner = document.getElementById('offline-banner');
         const updateOnlineStatus = () => offlineBanner.classList.toggle('hidden', navigator.onLine);
         window.addEventListener('online', () => { updateOnlineStatus(); showToast("Back online! Syncing saved forms..."); });
@@ -1128,7 +1123,7 @@
             if (user) {
                 authContainer.style.display = 'none';
                 appContent.style.display = 'block';
-                await loadProfile();
+                await Promise.all([loadProfile(), loadJobsites(), loadTickets()]);
                 switchView('dashboard');
             } else {
                 appContent.style.display = 'none';
@@ -1174,32 +1169,23 @@
         window.switchView = function(v) {
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebar-overlay').classList.remove('open');
-            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const t = document.getElementById('header-title'), s = document.getElementById('header-subtitle');
-            if (v === 'dashboard') {
-                document.getElementById('view-dashboard').classList.remove('hidden');
-                t.innerText = 'Safety Dashboard'; s.innerText = userProfile.company || 'Silver Plains Electric';
-                loadDashboard();
-            } else if (v === 'flha' || v === 'flha_new') {
-                document.getElementById('view-flha').classList.remove('hidden');
-                t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment';
-                setTimeout(() => initPad('sig-supervisor'), 60);
-                if (v === 'flha_new') resetFlha();
-            } else if (v === 'profile') {
-                document.getElementById('view-profile').classList.remove('hidden');
-                t.innerText = 'Company Profile'; s.innerText = 'Default Site & Company Info';
-            } else if (v === 'history') {
-                document.getElementById('view-history').classList.remove('hidden');
-                t.innerText = 'Saved Forms'; s.innerText = 'All 21 Safety Document Types';
-                loadHistory();
-            }
+            if (v === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); t.innerText = 'Safety Dashboard'; s.innerText = userProfile.company || 'Silver Plains Electric'; loadDashboard(); }
+            else if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; setTimeout(() => initPad('sig-supervisor'), 60); if (v === 'flha_new') resetFlha(); }
+            else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Company Info & Defaults'; }
+            else if (v === 'jobsites') { document.getElementById('view-jobsites').classList.remove('hidden'); t.innerText = 'Active Jobsites'; s.innerText = 'One-Tap Jobsite Presets'; loadJobsites(); }
+            else if (v === 'tickets') { document.getElementById('view-tickets').classList.remove('hidden'); t.innerText = 'Training & Tickets'; s.innerText = 'Worker Certificate Expiry Matrix'; loadTickets(); }
+            else if (v === 'history') { document.getElementById('view-history').classList.remove('hidden'); t.innerText = 'Saved Forms'; s.innerText = 'Search, Filter & Manage Records'; loadHistory(); }
         };
 
         function resetFlha() {
             document.getElementById('doc-id').value = ''; document.getElementById('form-status-bar').classList.add('hidden');
+            document.getElementById('flha-jobsite-select').value = '';
             document.querySelectorAll('#view-flha input[type="text"], #view-flha textarea').forEach(e => e.value = '');
             document.querySelectorAll('#view-flha input[type="checkbox"], #view-flha input[type="radio"]').forEach(e => e.checked = false);
             if (userProfile.company) document.getElementById('company-name').value = userProfile.company;
+            flhaPhotos = []; renderPhotos('flha');
             document.getElementById('risk-rows-container').innerHTML = ''; addRiskRow();
             document.getElementById('other-hazards-list').innerHTML = ''; addOtherHazardField();
             document.getElementById('other-ppe-list').innerHTML = ''; addPPEField();
@@ -1238,30 +1224,10 @@
             document.querySelectorAll('.custom-ppe-input').forEach(el => { if (el.value) hazards.push("PPE: " + el.value); });
             const risks = Array.from(document.querySelectorAll('#risk-rows-container > div')).map(r => ({ task: r.querySelector('.task-input').value, hazard: r.querySelector('.hazard-input').value, sev: r.querySelector('.sev-select').value, prob: r.querySelector('.prob-select').value, control: r.querySelector('.control-input').value }));
             const workers = Array.from(document.querySelectorAll('#worker-signatures-container > div')).map(r => ({ name: r.querySelector('.worker-name-input').value, ts: r.querySelector('.timestamp-display').innerText, sig: pData(r.querySelector('canvas').id) }));
-            return { details: { company: v('company-name'), project: v('project-name'), projNum: v('project-number'), address: v('site-address'), location: v('task-location'), emergency: v('emergency-number'), muster: v('muster-point'), supervisor: v('supervisor-name-field'), description: v('description-work') }, hazards, risks, completion: { cleanup: rVal('cleanup'), tools: rVal('tools'), incidents: rVal('incidents') }, signatures: { supervisor: { name: v('supervisor-name-sig'), ts: document.getElementById('ts-supervisor').innerText, sig: pData('sig-supervisor') }, workers } };
+            return { details: { company: v('company-name'), project: v('project-name'), projNum: v('project-number'), address: v('site-address'), location: v('task-location'), emergency: v('emergency-number'), muster: v('muster-point'), supervisor: v('supervisor-name-field'), description: v('description-work') }, hazards, risks, photos: flhaPhotos, completion: { cleanup: rVal('cleanup'), tools: rVal('tools'), incidents: rVal('incidents') }, signatures: { supervisor: { name: v('supervisor-name-sig'), ts: document.getElementById('ts-supervisor').innerText, sig: pData('sig-supervisor') }, workers } };
         }
         window.saveDraft = (b) => writeDoc('flhas', 'doc-id', 'FLHA', 'draft', getFlhaData(), b, 'Save Draft');
         window.submitForm = (b) => { if (!v('project-name')) return showToast("Enter Project Name", true); if (confirm("Submit FLHA?")) writeDoc('flhas', 'doc-id', 'FLHA', 'completed', getFlhaData(), b, 'Submit Document'); };
-
-        // --- Unified History Across All 21 Forms ---
-        async function loadHistory() {
-            if (!currentUser) return;
-            const listEl = document.getElementById('history-list'), loading = document.getElementById('history-loading');
-            listEl.innerHTML = ''; loading.classList.remove('hidden');
-            try {
-                const all = await fetchAllSavedForms();
-                loading.classList.add('hidden');
-                if (!all.length) { listEl.innerHTML = '<div class="text-center text-gray-500">No saved forms found.</div>'; return; }
-
-                all.forEach(d => {
-                    const stColor = d.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
-                    const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
-                    const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
-                    const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
-                    listEl.insertAdjacentHTML('beforeend', `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}<div class="text-xs text-gray-500">Updated: ${dt}</div><div class="flex space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span></div></div><button class="bg-blue-600 text-white px-3 py-1 rounded text-sm" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button></div>`);
-                });
-            } catch (e) { loading.innerText = "Error: " + e.message; }
-        }
 
         window.loadSavedDoc = async function(key, col, id) {
             const snap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, col, id));
@@ -1274,18 +1240,40 @@
                 ['company-name:company', 'project-name:project', 'project-number:projNum', 'site-address:address', 'task-location:location', 'emergency-number:emergency', 'muster-point:muster', 'supervisor-name-field:supervisor', 'description-work:description'].forEach(pair => {
                     const [elId, prop] = pair.split(':'); document.getElementById(elId).value = det[prop] || '';
                 });
+                flhaPhotos = docData.data?.photos ? [...docData.data.photos] : [];
+                renderPhotos('flha');
             } else {
                 openDynamicForm(key, id, docData.data, docData.status);
             }
         };
 
-        function simplePdf(title, rows, sigs, filename) {
+        function simplePdf(title, subtitle, rows, sigs, photos, filename) {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            doc.setFontSize(14); doc.text(title, 14, 18);
-            doc.setFontSize(9); doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 24);
-            doc.autoTable({ startY: 29, head: [['Item / Field', 'Details / Status']], body: rows, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [30, 58, 138] }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 65 } } });
-            let y = doc.lastAutoTable.finalY + 12;
+            let textX = 14;
+            if (cachedLogoDataUrl) {
+                doc.addImage(cachedLogoDataUrl, 'PNG', 14, 10, 18, 18);
+                textX = 36;
+            }
+            doc.setFontSize(14); doc.text(title, textX, 17);
+            doc.setFontSize(9); doc.text(`${subtitle}  |  Generated: ${new Date().toLocaleString()}`, textX, 23);
+
+            doc.autoTable({ startY: 32, head: [['Item / Field', 'Details / Status']], body: rows, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [30, 58, 138] }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 65 } } });
+            let y = doc.lastAutoTable.finalY + 10;
+
+            if (photos && photos.length > 0) {
+                if (y > 220) { doc.addPage(); y = 20; }
+                doc.setFontSize(11); doc.text("Attached Photos", 14, y); y += 5;
+                let x = 14;
+                photos.forEach((p, idx) => {
+                    if (x > 140) { x = 14; y += 48; }
+                    if (y > 240) { doc.addPage(); y = 20; x = 14; }
+                    doc.addImage(p, 'JPEG', x, y, 55, 42);
+                    x += 62;
+                });
+                y += 50;
+            }
+
             sigs.forEach(s => {
                 if (y > 245) { doc.addPage(); y = 20; }
                 doc.setFontSize(10); doc.text(`${s.label}: ${s.name || 'N/A'}   |   ${s.ts || ''}`, 14, y);
@@ -1295,7 +1283,7 @@
             doc.save(filename);
         }
 
-        window.generatePDF = () => { const f = getFlhaData(); simplePdf("Field Level Hazard Assessment (FLHA)", [["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`], ["Site Address", f.details.address || "N/A"], ["Task Location", f.details.location || "N/A"], ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`], ["Work Description", f.details.description], ["Identified Hazards", f.hazards.join(", ") || "None"], ["Risk Matrix", f.risks.map(r => `${r.task}: ${r.hazard} (Rank ${r.sev*r.prob}) -> ${r.control}`).join("\n") || "None"], ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]], [{ label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig }, ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))], "FLHA_Report.pdf"); };
+        window.generatePDF = () => { const f = getFlhaData(); simplePdf("Field Level Hazard Assessment (FLHA)", f.details.company || "Silver Plains Electric", [["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`], ["Site Address", f.details.address || "N/A"], ["Task Location", f.details.location || "N/A"], ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`], ["Work Description", f.details.description], ["Identified Hazards", f.hazards.join(", ") || "None"], ["Risk Matrix", f.risks.map(r => `${r.task}: ${r.hazard} (Rank ${r.sev*r.prob}) -> ${r.control}`).join("\n") || "None"], ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]], [{ label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig }, ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))], flhaPhotos, "FLHA_Report.pdf"); };
         document.getElementById('email-link').addEventListener('click', function() { this.href = `mailto:?subject=${encodeURIComponent(`FLHA Report - ${v('project-name')} (${v('site-address')}) - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached FLHA report.\n\n[Attach downloaded PDF manually]")}`; });
     </script>
 
