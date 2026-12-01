@@ -1250,7 +1250,19 @@
         window.addOtherHazardField = () => { const id = 'other-' + Date.now(); document.getElementById('other-hazards-list').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2"><input type="checkbox" checked class="w-5 h-5 custom-hazard-cb"><input type="text" placeholder="Enter hazard..." class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`); };
         window.addPPEField = () => { const id = 'ppe-' + Date.now(); document.getElementById('other-ppe-list').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2"><input type="checkbox" checked class="w-5 h-5 custom-ppe-cb"><input type="text" placeholder="Enter PPE..." class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`); };
         window.addRiskRow = () => { const id = 'risk-row-' + Date.now() + Math.floor(Math.random() * 1000); document.getElementById('risk-rows-container').insertAdjacentHTML('beforeend', `<div id="${id}" class="bg-gray-50 p-3 rounded border relative"><button onclick="document.getElementById('${id}').remove()" class="absolute top-2 right-2 text-red-500 font-bold">×</button><input type="text" class="w-full p-2 mb-2 border rounded bg-white task-input" placeholder="Task"><input type="text" class="w-full p-2 mb-2 border rounded bg-white hazard-input" placeholder="Hazard"><div class="grid grid-cols-3 gap-2 mb-2"><select class="p-2 border rounded bg-white sev-select" onchange="calcRisk('${id}')"><option value="0">Sev</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><select class="p-2 border rounded bg-white prob-select" onchange="calcRisk('${id}')"><option value="0">Prob</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><input type="text" class="p-2 border rounded bg-gray-200 text-center font-bold rank-output" readonly></div><input type="text" class="w-full p-2 border rounded bg-white control-input" placeholder="Control Plan"></div>`); };
-        window.calcRisk = (id) => { const r = document.getElementById(id), s = parseInt(r.querySelector('.sev-select').value), p = parseInt(r.querySelector('.prob-select').value), o = r.querySelector('.rank-output'); o.value = (s && p) ? s * p : ''; };
+        window.calcRisk = (id) => {
+            const r = document.getElementById(id), s = parseInt(r.querySelector('.sev-select').value), p = parseInt(r.querySelector('.prob-select').value), o = r.querySelector('.rank-output');
+            o.classList.remove('text-red-600', 'text-yellow-600', 'text-green-600');
+            if (s && p) {
+                const score = s * p;
+                o.value = score;
+                if (score >= 6) o.classList.add('text-red-600');
+                else if (score <= 2) o.classList.add('text-green-600');
+                else o.classList.add('text-yellow-600');
+            } else {
+                o.value = '';
+            }
+        };
 
         window.toggleSidebar = () => { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('open'); };
         window.switchView = function(v) {
@@ -1307,13 +1319,66 @@
 
         function getFlhaData() {
             const hazards = [];
-            document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => { if (cb.value) hazards.push(cb.value); });
-            document.querySelectorAll('.custom-hazard-input').forEach(el => { if (el.value) hazards.push("Other: " + el.value); });
-            document.querySelectorAll('.custom-ppe-input').forEach(el => { if (el.value) hazards.push("PPE: " + el.value); });
-            const risks = Array.from(document.querySelectorAll('#risk-rows-container > div')).map(r => ({ task: r.querySelector('.task-input').value, hazard: r.querySelector('.hazard-input').value, sev: r.querySelector('.sev-select').value, prob: r.querySelector('.prob-select').value, control: r.querySelector('.control-input').value }));
-            const workers = Array.from(document.querySelectorAll('#worker-signatures-container > div')).map(r => ({ name: r.querySelector('.worker-name-input').value, ts: r.querySelector('.timestamp-display').innerText, sig: pData(r.querySelector('canvas').id) }));
-            return { details: { company: v('company-name'), project: v('project-name'), projNum: v('project-number'), address: v('site-address'), location: v('task-location'), emergency: v('emergency-number'), muster: v('muster-point'), supervisor: v('supervisor-name-field'), description: v('description-work') }, hazards, risks, photos: flhaPhotos, completion: { cleanup: rVal('cleanup'), tools: rVal('tools'), incidents: rVal('incidents') }, signatures: { supervisor: { name: v('supervisor-name-sig'), ts: document.getElementById('ts-supervisor').innerText, sig: pData('sig-supervisor') }, workers } };
+            document.querySelectorAll('#view-flha input[type="checkbox"]:checked').forEach(cb => {
+                if (cb.value && !cb.classList.contains('custom-hazard-cb') && !cb.classList.contains('custom-ppe-cb')) {
+                    hazards.push(cb.value);
+                }
+            });
+            document.querySelectorAll('#other-hazards-list > div').forEach(row => {
+                const cb = row.querySelector('.custom-hazard-cb');
+                const val = row.querySelector('.custom-hazard-input')?.value.trim();
+                if (cb?.checked && val) hazards.push("Other: " + val);
+            });
+            document.querySelectorAll('#other-ppe-list > div').forEach(row => {
+                const cb = row.querySelector('.custom-ppe-cb');
+                const val = row.querySelector('.custom-ppe-input')?.value.trim();
+                if (cb?.checked && val) hazards.push("PPE: " + val);
+            });
+
+            const risks = Array.from(document.querySelectorAll('#risk-rows-container > div')).map(r => ({
+                task: r.querySelector('.task-input').value,
+                hazard: r.querySelector('.hazard-input').value,
+                sev: r.querySelector('.sev-select').value,
+                prob: r.querySelector('.prob-select').value,
+                control: r.querySelector('.control-input').value
+            }));
+
+            const workers = Array.from(document.querySelectorAll('#worker-signatures-container > div')).map(r => ({
+                name: r.querySelector('.worker-name-input').value,
+                ts: r.querySelector('.timestamp-display').innerText,
+                sig: pData(r.querySelector('canvas').id)
+            }));
+
+            return {
+                details: {
+                    company: v('company-name'), project: v('project-name'), projNum: v('project-number'),
+                    address: v('site-address'), location: v('task-location'), emergency: v('emergency-number'),
+                    muster: v('muster-point'), supervisor: v('supervisor-name-field'), description: v('description-work')
+                },
+                hazards,
+                toolsInspection: {
+                    tools: rVal('tools_inspected'),
+                    equipment: rVal('equipment_inspected'),
+                    ppe: rVal('ppe_inspected')
+                },
+                risks,
+                photos: flhaPhotos,
+                completion: {
+                    cleanup: rVal('cleanup'),
+                    tools: rVal('tools'),
+                    incidents: rVal('incidents')
+                },
+                signatures: {
+                    supervisor: {
+                        name: v('supervisor-name-sig'),
+                        ts: document.getElementById('ts-supervisor').innerText,
+                        sig: pData('sig-supervisor')
+                    },
+                    workers
+                }
+            };
         }
+
         window.saveDraft = (b) => writeDoc('flhas', 'doc-id', 'FLHA', 'draft', getFlhaData(), b, 'Save Draft');
         window.submitForm = (b) => { if (!v('project-name')) return showToast("Enter Project Name", true); if (confirm("Submit FLHA?")) writeDoc('flhas', 'doc-id', 'FLHA', 'completed', getFlhaData(), b, 'Submit Document'); };
 
@@ -1321,15 +1386,116 @@
             const snap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, col, id));
             if (!snap.exists()) return showToast("Document not found!", true);
             const docData = snap.data();
+
             if (key === 'flha') {
-                switchView('flha'); resetFlha();
-                const det = docData.data?.details || {};
+                switchView('flha');
+                resetFlha();
+                const d = docData.data || {};
+                const det = d.details || {};
                 document.getElementById('doc-id').value = id;
+
+                // Status bar
+                const sb = document.getElementById('form-status-bar');
+                sb.classList.remove('hidden');
+                sb.className = docData.status === 'completed'
+                    ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block"
+                    : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
+                sb.innerText = docData.status === 'completed' ? "Document Completed" : "Draft Mode";
+
+                // 1. Job Details
                 ['company-name:company', 'project-name:project', 'project-number:projNum', 'site-address:address', 'task-location:location', 'emergency-number:emergency', 'muster-point:muster', 'supervisor-name-field:supervisor', 'description-work:description'].forEach(pair => {
-                    const [elId, prop] = pair.split(':'); document.getElementById(elId).value = det[prop] || '';
+                    const [elId, prop] = pair.split(':');
+                    document.getElementById(elId).value = det[prop] || '';
                 });
-                flhaPhotos = docData.data?.photos ? [...docData.data.photos] : [];
+
+                // 2. Hazards & Custom Hazards / PPE
+                if (d.hazards && d.hazards.length) {
+                    let clearedOther = false, clearedPpe = false;
+                    d.hazards.forEach(val => {
+                        if (val.startsWith('Other: ')) {
+                            const container = document.getElementById('other-hazards-list');
+                            if (!clearedOther) { container.innerHTML = ''; clearedOther = true; }
+                            const rowId = 'other-' + Math.random().toString(36).slice(2, 9);
+                            container.insertAdjacentHTML('beforeend', `<div id="${rowId}" class="flex items-center space-x-2"><input type="checkbox" checked class="w-5 h-5 custom-hazard-cb"><input type="text" value="${val.replace('Other: ', '').replace(/"/g, '&quot;')}" class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
+                        } else if (val.startsWith('PPE: ')) {
+                            const container = document.getElementById('other-ppe-list');
+                            if (!clearedPpe) { container.innerHTML = ''; clearedPpe = true; }
+                            const rowId = 'ppe-' + Math.random().toString(36).slice(2, 9);
+                            container.insertAdjacentHTML('beforeend', `<div id="${rowId}" class="flex items-center space-x-2"><input type="checkbox" checked class="w-5 h-5 custom-ppe-cb"><input type="text" value="${val.replace('PPE: ', '').replace(/"/g, '&quot;')}" class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-red-500 font-bold px-2">×</button></div>`);
+                        } else {
+                            document.querySelectorAll('#view-flha input[type="checkbox"]').forEach(cb => {
+                                if (cb.value === val) cb.checked = true;
+                            });
+                        }
+                    });
+                }
+
+                // 3. Tools, Equipment & PPE Radios
+                const setRadio = (name, val) => {
+                    if (!val) return;
+                    const r = document.querySelector(`#view-flha input[name="${name}"][value="${val}"]`);
+                    if (r) r.checked = true;
+                };
+                if (d.toolsInspection) {
+                    setRadio('tools_inspected', d.toolsInspection.tools);
+                    setRadio('equipment_inspected', d.toolsInspection.equipment);
+                    setRadio('ppe_inspected', d.toolsInspection.ppe);
+                }
+
+                // 4. Risk Assessment Matrix
+                const riskContainer = document.getElementById('risk-rows-container');
+                if (d.risks && d.risks.length) {
+                    riskContainer.innerHTML = '';
+                    d.risks.forEach(r => {
+                        addRiskRow();
+                        const row = riskContainer.lastElementChild;
+                        row.querySelector('.task-input').value = r.task || '';
+                        row.querySelector('.hazard-input').value = r.hazard || '';
+                        row.querySelector('.sev-select').value = r.sev || '0';
+                        row.querySelector('.prob-select').value = r.prob || '0';
+                        row.querySelector('.control-input').value = r.control || '';
+                        calcRisk(row.id);
+                    });
+                }
+
+                // 5. Photos
+                flhaPhotos = d.photos ? [...d.photos] : [];
                 renderPhotos('flha');
+
+                // 6. Job Completion Radios
+                if (d.completion) {
+                    setRadio('cleanup', d.completion.cleanup);
+                    setRadio('tools', d.completion.tools);
+                    setRadio('incidents', d.completion.incidents);
+                }
+
+                // 7. Signatures (Supervisor & Workers)
+                setTimeout(() => {
+                    initPad('sig-supervisor');
+                    if (d.signatures?.supervisor) {
+                        document.getElementById('supervisor-name-sig').value = d.signatures.supervisor.name || '';
+                        document.getElementById('ts-supervisor').innerText = d.signatures.supervisor.ts || '';
+                        if (d.signatures.supervisor.sig && pads['sig-supervisor']) {
+                            pads['sig-supervisor'].fromDataURL(d.signatures.supervisor.sig);
+                        }
+                    }
+                    if (d.signatures?.workers && d.signatures.workers.length) {
+                        const wContainer = document.getElementById('worker-signatures-container');
+                        wContainer.innerHTML = '';
+                        Object.keys(pads).forEach(k => { if (k.startsWith('sig-worker-')) delete pads[k]; });
+                        d.signatures.workers.forEach(w => {
+                            addWorkerSignature();
+                            const row = wContainer.lastElementChild;
+                            row.querySelector('.worker-name-input').value = w.name || '';
+                            row.querySelector('.timestamp-display').innerText = w.ts || '';
+                            const canvasId = row.querySelector('canvas').id;
+                            setTimeout(() => {
+                                initPad(canvasId);
+                                if (w.sig && pads[canvasId]) pads[canvasId].fromDataURL(w.sig);
+                            }, 80);
+                        });
+                    }
+                }, 100);
             } else {
                 openDynamicForm(key, id, docData.data, docData.status);
             }
@@ -1380,8 +1546,34 @@
             doc.save(filename);
         }
 
-        window.generatePDF = () => { const f = getFlhaData(); simplePdf("Field Level Hazard Assessment (FLHA)", f.details.company || "Silver Plains Electric", [["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`], ["Site Address", f.details.address || "N/A"], ["Task Location", f.details.location || "N/A"], ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`], ["Work Description", f.details.description], ["Identified Hazards", f.hazards.join(", ") || "None"], ["Risk Matrix", f.risks.map(r => `${r.task}: ${r.hazard} (Rank ${r.sev*r.prob}) -> ${r.control}`).join("\n") || "None"], ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]], [{ label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig }, ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))], flhaPhotos, "FLHA_Report.pdf"); };
-        document.getElementById('email-link').addEventListener('click', function() { this.href = `mailto:?subject=${encodeURIComponent(`FLHA Report - ${v('project-name')} (${v('site-address')}) - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached FLHA report.\n\n[Attach downloaded PDF manually]")}`; });
+        window.generatePDF = () => {
+            const f = getFlhaData();
+            simplePdf(
+                "Field Level Hazard Assessment (FLHA)",
+                f.details.company || "Silver Plains Electric",
+                [
+                    ["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`],
+                    ["Site Address", f.details.address || "N/A"],
+                    ["Task Location", f.details.location || "N/A"],
+                    ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`],
+                    ["Work Description", f.details.description || "N/A"],
+                    ["Identified Hazards", f.hazards.join(", ") || "None"],
+                    ["Tools / Equip / PPE Insp.", `Tools: ${f.toolsInspection.tools || 'N/A'} | Equip: ${f.toolsInspection.equipment || 'N/A'} | PPE: ${f.toolsInspection.ppe || 'N/A'}`],
+                    ["Risk Matrix", f.risks.filter(r => r.task || r.hazard).map(r => `${r.task}: ${r.hazard} (Rank ${r.sev * r.prob}) -> ${r.control}`).join("\n") || "None"],
+                    ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]
+                ],
+                [
+                    { label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig },
+                    ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))
+                ],
+                flhaPhotos,
+                "FLHA_Report.pdf"
+            );
+        };
+
+        document.getElementById('email-link').addEventListener('click', function() {
+            this.href = `mailto:?subject=${encodeURIComponent(`FLHA Report - ${v('project-name')} (${v('site-address')}) - ${new Date().toLocaleDateString()}`)}&body=${encodeURIComponent("Please find the attached FLHA report.\n\n[Attach downloaded PDF manually]")}`;
+        });
     </script>
 
     <!-- Register Service Worker -->
