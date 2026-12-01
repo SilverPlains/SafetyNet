@@ -1547,28 +1547,160 @@
         }
 
         window.generatePDF = () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
             const f = getFlhaData();
-            simplePdf(
-                "Field Level Hazard Assessment (FLHA)",
-                f.details.company || "Silver Plains Electric",
-                [
-                    ["Company / Project", `${f.details.company} / ${f.details.project} (#${f.details.projNum})`],
-                    ["Site Address", f.details.address || "N/A"],
-                    ["Task Location", f.details.location || "N/A"],
-                    ["Emergency / Muster", `${f.details.emergency} / ${f.details.muster}`],
-                    ["Work Description", f.details.description || "N/A"],
-                    ["Identified Hazards", f.hazards.join(", ") || "None"],
-                    ["Tools / Equip / PPE Insp.", `Tools: ${f.toolsInspection.tools || 'N/A'} | Equip: ${f.toolsInspection.equipment || 'N/A'} | PPE: ${f.toolsInspection.ppe || 'N/A'}`],
-                    ["Risk Matrix", f.risks.filter(r => r.task || r.hazard).map(r => `${r.task}: ${r.hazard} (Rank ${r.sev * r.prob}) -> ${r.control}`).join("\n") || "None"],
-                    ["Job Completion", `Cleanup: ${f.completion.cleanup || 'N/A'} | Tools: ${f.completion.tools || 'N/A'} | Incidents: ${f.completion.incidents || 'N/A'}`]
+
+            // 1. Header & Company Logo
+            let textX = 14;
+            if (cachedLogoDataUrl) {
+                try {
+                    const props = doc.getImageProperties(cachedLogoDataUrl);
+                    const maxW = 28, maxH = 18;
+                    const ratio = Math.min(maxW / props.width, maxH / props.height);
+                    const drawW = props.width * ratio, drawH = props.height * ratio;
+                    doc.addImage(cachedLogoDataUrl, 'PNG', 14, 10, drawW, drawH);
+                    textX = 14 + drawW + 5;
+                } catch (_) {
+                    doc.addImage(cachedLogoDataUrl, 'PNG', 14, 10, 18, 18);
+                    textX = 36;
+                }
+            }
+            doc.setFontSize(14);
+            doc.text("Field Level Hazard Assessment (FLHA)", textX, 17);
+            doc.setFontSize(9);
+            doc.text(`${f.details.company || "Silver Plains Electric"}  |  Generated: ${new Date().toLocaleString()}`, textX, 23);
+
+            // 2. Job Details & Identified Hazards Table
+            const summaryRows = [
+                ["Company / Project", `${f.details.company || "N/A"} / ${f.details.project || "N/A"} (#${f.details.projNum || "N/A"})`],
+                ["Site Address", f.details.address || "N/A"],
+                ["Task Location", f.details.location || "N/A"],
+                ["Supervisor", f.details.supervisor || "N/A"],
+                ["Emergency / Muster", `${f.details.emergency || "N/A"} / ${f.details.muster || "N/A"}`],
+                ["Work Description", f.details.description || "N/A"],
+                ["Identified Hazards & PPE", f.hazards.join(", ") || "None"],
+                ["Pre-Use Inspections", `Tools: ${f.toolsInspection.tools || 'N/A'}  |  Equipment: ${f.toolsInspection.equipment || 'N/A'}  |  PPE: ${f.toolsInspection.ppe || 'N/A'}`]
+            ];
+
+            doc.autoTable({
+                startY: 32,
+                head: [['Job & Hazard Summary', 'Details']],
+                body: summaryRows,
+                theme: 'grid',
+                styles: { fontSize: 8.5, cellPadding: 2.5 },
+                headStyles: { fillColor: [30, 58, 138] },
+                columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 } }
+            });
+
+            // 3. Dedicated Risk Assessment Matrix Table (One Row Per Hazard)
+            let y = doc.lastAutoTable.finalY + 8;
+            if (y > 240) { doc.addPage(); y = 20; }
+
+            doc.setFontSize(11);
+            doc.setTextColor(30, 58, 138);
+            doc.text("Risk Assessment Matrix", 14, y);
+            doc.setTextColor(0, 0, 0);
+
+            const activeRisks = f.risks.filter(r => r.task || r.hazard || r.control);
+            const riskBody = activeRisks.length
+                ? activeRisks.map((r, idx) => {
+                    const sev = parseInt(r.sev) || 0;
+                    const prob = parseInt(r.prob) || 0;
+                    const rank = (sev && prob) ? String(sev * prob) : '-';
+                    return [
+                        `${idx + 1}`,
+                        r.task || '-',
+                        r.hazard || '-',
+                        sev ? String(sev) : '-',
+                        prob ? String(prob) : '-',
+                        rank,
+                        r.control || '-'
+                    ];
+                })
+                : [['-', 'No hazards recorded', '-', '-', '-', '-', '-']];
+
+            doc.autoTable({
+                startY: y + 3,
+                head: [['#', 'Task', 'Identified Hazard', 'Sev', 'Prob', 'Rank', 'Control Plan']],
+                body: riskBody,
+                theme: 'grid',
+                styles: { fontSize: 8, cellPadding: 2.5, valign: 'middle' },
+                headStyles: { fillColor: [30, 58, 138], halign: 'center' },
+                columnStyles: {
+                    0: { cellWidth: 8, halign: 'center', fontStyle: 'bold' },
+                    1: { cellWidth: 32 },
+                    2: { cellWidth: 38 },
+                    3: { cellWidth: 12, halign: 'center' },
+                    4: { cellWidth: 12, halign: 'center' },
+                    5: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
+                    6: { cellWidth: 'auto' }
+                },
+                didParseCell: function(data) {
+                    if (data.section === 'body' && data.column.index === 5) {
+                        const score = parseInt(data.cell.raw);
+                        if (score >= 6) {
+                            data.cell.styles.fillColor = [220, 38, 38];
+                            data.cell.styles.textColor = [255, 255, 255];
+                        } else if (score >= 3) {
+                            data.cell.styles.fillColor = [254, 215, 170];
+                            data.cell.styles.textColor = [154, 52, 18];
+                        } else if (score >= 1) {
+                            data.cell.styles.fillColor = [220, 252, 231];
+                            data.cell.styles.textColor = [22, 101, 52];
+                        }
+                    }
+                }
+            });
+
+            // 4. Job Completion Table
+            y = doc.lastAutoTable.finalY + 8;
+            if (y > 250) { doc.addPage(); y = 20; }
+            doc.autoTable({
+                startY: y,
+                head: [['Job Completion Check', 'Status']],
+                body: [
+                    ['Area cleaned up?', f.completion.cleanup || 'N/A'],
+                    ['All tools removed?', f.completion.tools || 'N/A'],
+                    ['Any incidents or injuries?', f.completion.incidents || 'N/A']
                 ],
-                [
-                    { label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig },
-                    ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))
-                ],
-                flhaPhotos,
-                "FLHA_Report.pdf"
-            );
+                theme: 'grid',
+                styles: { fontSize: 8.5, cellPadding: 2 },
+                headStyles: { fillColor: [30, 58, 138] },
+                columnStyles: { 0: { fontStyle: 'bold', cellWidth: 65 } }
+            });
+
+            // 5. Photo Attachments
+            y = doc.lastAutoTable.finalY + 10;
+            if (flhaPhotos && flhaPhotos.length > 0) {
+                if (y > 220) { doc.addPage(); y = 20; }
+                doc.setFontSize(11);
+                doc.text("Attached Photos", 14, y);
+                y += 5;
+                let x = 14;
+                flhaPhotos.forEach((p) => {
+                    if (x > 140) { x = 14; y += 48; }
+                    if (y > 240) { doc.addPage(); y = 20; x = 14; }
+                    doc.addImage(p, 'JPEG', x, y, 55, 42);
+                    x += 62;
+                });
+                y += 50;
+            }
+
+            // 6. Signatures
+            const sigs = [
+                { label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig },
+                ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))
+            ];
+            sigs.forEach(s => {
+                if (y > 245) { doc.addPage(); y = 20; }
+                doc.setFontSize(10);
+                doc.text(`${s.label}: ${s.name || 'N/A'}   |   ${s.ts || ''}`, 14, y);
+                if (s.sig) doc.addImage(s.sig, 'PNG', 14, y + 2, 50, 22);
+                y += 32;
+            });
+
+            doc.save('FLHA_Report.pdf');
         };
 
         document.getElementById('email-link').addEventListener('click', function() {
