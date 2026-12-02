@@ -1127,12 +1127,21 @@
             document.getElementById('dyn-form-body').innerHTML = html;
             renderPhotos('dyn');
 
-            Object.keys(pads).forEach(k => { if (k.startsWith('dyn-sig-')) delete pads[k]; });
-            setTimeout(() => {
-                def.sigs.forEach(s => initPad(`dyn-sig-${s.id}`));
-                if (savedData) populateDynamicData(def, savedData);
-                else if (userProfile.company && document.getElementById('dyn-f-company')) document.getElementById('dyn-f-company').value = userProfile.company;
-            }, 60);
+            Object.keys(pads).forEach(k => {
+                if (k.startsWith('dyn-sig-')) {
+                    if (pads[k]?.off) pads[k].off();
+                    delete pads[k];
+                }
+            });
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    def.sigs.forEach(s => initPad(`dyn-sig-${s.id}`));
+                    if (savedData) populateDynamicData(def, savedData);
+                    else if (userProfile.company && document.getElementById('dyn-f-company')) {
+                        document.getElementById('dyn-f-company').value = userProfile.company;
+                    }
+                });
+            });
         };
 
         window.markDynSecOk = (sIdx) => { FORM_DEFS[activeDynKey].checklists[sIdx].items.forEach((_, iIdx) => { const r = document.querySelector(`input[name="dyn_c_${sIdx}_${iIdx}"][value="OK"]`); if (r) r.checked = true; }); checkDynAlert(); };
@@ -1231,22 +1240,50 @@
         }
         window.onload = function() { updateClock(); setInterval(updateClock, 1000); addRiskRow(); addOtherHazardField(); addPPEField(); addWorkerSignature(); };
 
+        function resizeCanvas(canvas, pad) {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            const targetW = Math.round(rect.width * ratio);
+            const targetH = Math.round(rect.height * ratio);
+            if (canvas.width === targetW && canvas.height === targetH) return;
+
+            const existingData = pad && !pad.isEmpty() ? pad.toDataURL() : null;
+            canvas.width = targetW;
+            canvas.height = targetH;
+            canvas.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0);
+            if (pad) {
+                pad.clear();
+                if (existingData) pad.fromDataURL(existingData);
+            }
+        }
+
         function initPad(canvasId) {
             const canvas = document.getElementById(canvasId);
-            if (!canvas || pads[canvasId]) return;
-            const ratio = Math.max(window.devicePixelRatio || 1, 1);
-            canvas.width = (canvas.offsetWidth || 300) * ratio;
-            canvas.height = (canvas.offsetHeight || 150) * ratio;
-            canvas.getContext("2d").scale(ratio, ratio);
-            pads[canvasId] = new SignaturePad(canvas);
-            pads[canvasId].canvas = canvas;
+            if (!canvas) return;
+            if (pads[canvasId]) {
+                resizeCanvas(canvas, pads[canvasId]);
+                return;
+            }
+            const pad = new SignaturePad(canvas, {
+                minWidth: 1,
+                maxWidth: 2.5,
+                penColor: 'rgb(0, 0, 0)'
+            });
+            pad.canvas = canvas;
+            pads[canvasId] = pad;
+            resizeCanvas(canvas, pad);
+
+            const ensureSized = () => resizeCanvas(canvas, pad);
+            canvas.addEventListener('pointerdown', ensureSized, { passive: true });
+            canvas.addEventListener('touchstart', ensureSized, { passive: true });
         }
 
         window.toggleSection = (id) => document.getElementById(id).classList.toggle('active');
         window.clearPad = (id) => { if (pads[id]) pads[id].clear(); };
-        window.removeWorkerSig = (r, c) => { document.getElementById(r).remove(); delete pads[c]; };
+        window.removeWorkerSig = (r, c) => { document.getElementById(r).remove(); if (pads[c]?.off) pads[c].off(); delete pads[c]; };
         window.submitSignature = (id) => { const el = document.getElementById(id); el.innerText = new Date().toLocaleString(); el.classList.remove('text-gray-500'); el.classList.add('text-green-600', 'font-bold'); };
-        window.addWorkerSignature = () => { const ts = Date.now() + Math.floor(Math.random() * 1000), rId = 'worker-row-' + ts, cId = 'sig-worker-' + ts, tId = 'ts-' + ts; document.getElementById('worker-signatures-container').insertAdjacentHTML('beforeend', `<div id="${rId}" class="bg-gray-50 p-3 rounded border relative"><button onclick="removeWorkerSig('${rId}', '${cId}')" class="absolute top-2 right-2 text-red-500 font-bold">×</button><input type="text" class="worker-name-input w-full p-2 mb-2 border rounded bg-white" placeholder="Worker Name"><canvas id="${cId}" class="signature-pad"></canvas><div class="flex justify-between mt-2"><button onclick="clearPad('${cId}')" class="text-xs text-red-500 underline">Clear</button><button onclick="submitSignature('${tId}')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Submit Signature</button></div><div id="${tId}" class="timestamp-display text-xs text-gray-500 mt-2 font-mono text-right h-4"></div></div>`); setTimeout(() => initPad(cId), 50); };
+        window.addWorkerSignature = () => { const ts = Date.now() + Math.floor(Math.random() * 1000), rId = 'worker-row-' + ts, cId = 'sig-worker-' + ts, tId = 'ts-' + ts; document.getElementById('worker-signatures-container').insertAdjacentHTML('beforeend', `<div id="${rId}" class="bg-gray-50 p-3 rounded border relative"><button onclick="removeWorkerSig('${rId}', '${cId}')" class="absolute top-2 right-2 text-red-500 font-bold">×</button><input type="text" class="worker-name-input w-full p-2 mb-2 border rounded bg-white" placeholder="Worker Name"><canvas id="${cId}" class="signature-pad"></canvas><div class="flex justify-between mt-2"><button onclick="clearPad('${cId}')" class="text-xs text-red-500 underline">Clear</button><button onclick="submitSignature('${tId}')" class="bg-blue-600 text-white text-xs px-3 py-1 rounded">Submit Signature</button></div><div id="${tId}" class="timestamp-display text-xs text-gray-500 mt-2 font-mono text-right h-4"></div></div>`); requestAnimationFrame(() => initPad(cId)); };
         window.addOtherHazardField = () => { const id = 'other-' + Date.now(); document.getElementById('other-hazards-list').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2"><input type="checkbox" checked class="w-5 h-5 custom-hazard-cb"><input type="text" placeholder="Enter hazard..." class="flex-1 p-2 border rounded bg-gray-50 custom-hazard-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`); };
         window.addPPEField = () => { const id = 'ppe-' + Date.now(); document.getElementById('other-ppe-list').insertAdjacentHTML('beforeend', `<div id="${id}" class="flex items-center space-x-2"><input type="checkbox" checked class="w-5 h-5 custom-ppe-cb"><input type="text" placeholder="Enter PPE..." class="flex-1 p-2 border rounded bg-gray-50 custom-ppe-input"><button type="button" onclick="document.getElementById('${id}').remove()" class="text-red-500 font-bold px-2">×</button></div>`); };
         window.addRiskRow = () => { const id = 'risk-row-' + Date.now() + Math.floor(Math.random() * 1000); document.getElementById('risk-rows-container').insertAdjacentHTML('beforeend', `<div id="${id}" class="bg-gray-50 p-3 rounded border relative"><button onclick="document.getElementById('${id}').remove()" class="absolute top-2 right-2 text-red-500 font-bold">×</button><input type="text" class="w-full p-2 mb-2 border rounded bg-white task-input" placeholder="Task"><input type="text" class="w-full p-2 mb-2 border rounded bg-white hazard-input" placeholder="Hazard"><div class="grid grid-cols-3 gap-2 mb-2"><select class="p-2 border rounded bg-white sev-select" onchange="calcRisk('${id}')"><option value="0">Sev</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><select class="p-2 border rounded bg-white prob-select" onchange="calcRisk('${id}')"><option value="0">Prob</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><input type="text" class="p-2 border rounded bg-gray-200 text-center font-bold rank-output" readonly></div><input type="text" class="w-full p-2 border rounded bg-white control-input" placeholder="Control Plan"></div>`); };
@@ -1271,7 +1308,7 @@
             ['view-dashboard', 'view-flha', 'view-dynamic', 'view-profile', 'view-history', 'view-jobsites', 'view-tickets', 'view-library'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const t = document.getElementById('header-title'), s = document.getElementById('header-subtitle');
             if (v === 'dashboard') { document.getElementById('view-dashboard').classList.remove('hidden'); t.innerText = 'Safety Dashboard'; s.innerText = userProfile.company || 'Silver Plains Electric'; loadDashboard(); }
-            else if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; setTimeout(() => initPad('sig-supervisor'), 60); if (v === 'flha_new') resetFlha(); }
+            else if (v === 'flha' || v === 'flha_new') { document.getElementById('view-flha').classList.remove('hidden'); t.innerText = 'Digital FLHA'; s.innerText = 'Field Level Hazard Assessment'; requestAnimationFrame(() => initPad('sig-supervisor')); if (v === 'flha_new') resetFlha(); }
             else if (v === 'library') { document.getElementById('view-library').classList.remove('hidden'); t.innerText = 'Safety Manual & SDS'; s.innerText = 'SECOR Policies, SWPs & SDS Binder'; }
             else if (v === 'profile') { document.getElementById('view-profile').classList.remove('hidden'); t.innerText = 'Company Profile'; s.innerText = 'Company Info & Logo'; }
             else if (v === 'jobsites') { document.getElementById('view-jobsites').classList.remove('hidden'); t.innerText = 'Active Jobsites'; s.innerText = 'One-Tap Jobsite Presets'; loadJobsites(); }
@@ -1290,7 +1327,7 @@
             document.getElementById('other-hazards-list').innerHTML = ''; addOtherHazardField();
             document.getElementById('other-ppe-list').innerHTML = ''; addPPEField();
             document.getElementById('worker-signatures-container').innerHTML = '';
-            Object.keys(pads).forEach(k => { if (k.startsWith('sig-worker-')) delete pads[k]; else if (k === 'sig-supervisor') pads[k].clear(); });
+            Object.keys(pads).forEach(k => { if (k.startsWith('sig-worker-')) { if (pads[k]?.off) pads[k].off(); delete pads[k]; } else if (k === 'sig-supervisor') pads[k].clear(); });
             addWorkerSignature();
             document.getElementById('ts-supervisor').innerText = '';
         }
@@ -1394,7 +1431,6 @@
                 const det = d.details || {};
                 document.getElementById('doc-id').value = id;
 
-                // Status bar
                 const sb = document.getElementById('form-status-bar');
                 sb.classList.remove('hidden');
                 sb.className = docData.status === 'completed'
@@ -1402,13 +1438,11 @@
                     : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
                 sb.innerText = docData.status === 'completed' ? "Document Completed" : "Draft Mode";
 
-                // 1. Job Details
                 ['company-name:company', 'project-name:project', 'project-number:projNum', 'site-address:address', 'task-location:location', 'emergency-number:emergency', 'muster-point:muster', 'supervisor-name-field:supervisor', 'description-work:description'].forEach(pair => {
                     const [elId, prop] = pair.split(':');
                     document.getElementById(elId).value = det[prop] || '';
                 });
 
-                // 2. Hazards & Custom Hazards / PPE
                 if (d.hazards && d.hazards.length) {
                     let clearedOther = false, clearedPpe = false;
                     d.hazards.forEach(val => {
@@ -1430,7 +1464,6 @@
                     });
                 }
 
-                // 3. Tools, Equipment & PPE Radios
                 const setRadio = (name, val) => {
                     if (!val) return;
                     const r = document.querySelector(`#view-flha input[name="${name}"][value="${val}"]`);
@@ -1442,7 +1475,6 @@
                     setRadio('ppe_inspected', d.toolsInspection.ppe);
                 }
 
-                // 4. Risk Assessment Matrix
                 const riskContainer = document.getElementById('risk-rows-container');
                 if (d.risks && d.risks.length) {
                     riskContainer.innerHTML = '';
@@ -1458,18 +1490,15 @@
                     });
                 }
 
-                // 5. Photos
                 flhaPhotos = d.photos ? [...d.photos] : [];
                 renderPhotos('flha');
 
-                // 6. Job Completion Radios
                 if (d.completion) {
                     setRadio('cleanup', d.completion.cleanup);
                     setRadio('tools', d.completion.tools);
                     setRadio('incidents', d.completion.incidents);
                 }
 
-                // 7. Signatures (Supervisor & Workers)
                 setTimeout(() => {
                     initPad('sig-supervisor');
                     if (d.signatures?.supervisor) {
@@ -1482,7 +1511,7 @@
                     if (d.signatures?.workers && d.signatures.workers.length) {
                         const wContainer = document.getElementById('worker-signatures-container');
                         wContainer.innerHTML = '';
-                        Object.keys(pads).forEach(k => { if (k.startsWith('sig-worker-')) delete pads[k]; });
+                        Object.keys(pads).forEach(k => { if (k.startsWith('sig-worker-')) { if (pads[k]?.off) pads[k].off(); delete pads[k]; } });
                         d.signatures.workers.forEach(w => {
                             addWorkerSignature();
                             const row = wContainer.lastElementChild;
@@ -1551,7 +1580,6 @@
             const doc = new jsPDF();
             const f = getFlhaData();
 
-            // 1. Header & Company Logo
             let textX = 14;
             if (cachedLogoDataUrl) {
                 try {
@@ -1571,7 +1599,6 @@
             doc.setFontSize(9);
             doc.text(`${f.details.company || "Silver Plains Electric"}  |  Generated: ${new Date().toLocaleString()}`, textX, 23);
 
-            // 2. Job Details & Identified Hazards Table
             const summaryRows = [
                 ["Company / Project", `${f.details.company || "N/A"} / ${f.details.project || "N/A"} (#${f.details.projNum || "N/A"})`],
                 ["Site Address", f.details.address || "N/A"],
@@ -1593,7 +1620,6 @@
                 columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 } }
             });
 
-            // 3. Dedicated Risk Assessment Matrix Table (One Row Per Hazard)
             let y = doc.lastAutoTable.finalY + 8;
             if (y > 240) { doc.addPage(); y = 20; }
 
@@ -1653,7 +1679,6 @@
                 }
             });
 
-            // 4. Job Completion Table
             y = doc.lastAutoTable.finalY + 8;
             if (y > 250) { doc.addPage(); y = 20; }
             doc.autoTable({
@@ -1670,7 +1695,6 @@
                 columnStyles: { 0: { fontStyle: 'bold', cellWidth: 65 } }
             });
 
-            // 5. Photo Attachments
             y = doc.lastAutoTable.finalY + 10;
             if (flhaPhotos && flhaPhotos.length > 0) {
                 if (y > 220) { doc.addPage(); y = 20; }
@@ -1687,7 +1711,6 @@
                 y += 50;
             }
 
-            // 6. Signatures
             const sigs = [
                 { label: "Supervisor", name: f.signatures.supervisor.name, ts: f.signatures.supervisor.ts, sig: f.signatures.supervisor.sig },
                 ...f.signatures.workers.map(w => ({ label: "Worker", name: w.name, ts: w.ts, sig: w.sig }))
