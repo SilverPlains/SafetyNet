@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -702,6 +701,11 @@
         let defaultIconDataUrl = null;
         let cachedLogoDataUrl = null;
 
+        function getTodayIso() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
         function preloadDefaultIcon() {
             const img = new Image();
             img.crossOrigin = 'anonymous';
@@ -1031,7 +1035,7 @@
                     const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
                     const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
                     const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
-                    listEl.insertAdjacentHTML('beforeend', `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center"><div><div class="font-bold text-sm text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-500">${addr}</div>` : ''}<div class="flex items-center space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span><span class="text-xs text-gray-400">${dt}</span></div></div><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button></div>`);
+                    listEl.insertAdjacentHTML('beforeend', `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center gap-2"><div><div class="font-bold text-sm text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-500">${addr}</div>` : ''}<div class="flex items-center space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span><span class="text-xs text-gray-400">${dt}</span></div></div><div class="flex items-center space-x-2 shrink-0"><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button><button class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded text-xs font-bold hover:bg-emerald-200" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}', true)">Duplicate</button></div></div>`);
                 });
             } catch (e) { loading.innerText = "Error: " + e.message; }
         }
@@ -1062,7 +1066,7 @@
                 const dt = d.updatedAt ? new Date(d.updatedAt.seconds * 1000).toLocaleDateString() : 'N/A';
                 const title = d.data?.fields?.project || d.data?.fields?.name || d.data?.details?.project || 'Untitled Form';
                 const addr = d.data?.fields?.siteAddress || d.data?.details?.address || '';
-                return `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center gap-2"><div><div class="font-bold text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}<div class="text-xs text-gray-500">Updated: ${dt}</div><div class="flex space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span></div></div><div class="flex items-center space-x-2 shrink-0"><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button><button class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-bold hover:bg-red-200" onclick="window.deleteSavedDoc('${d.col}', '${d.id}')">Delete</button></div></div>`;
+                return `<div class="bg-gray-50 p-3 rounded border flex justify-between items-center gap-2"><div><div class="font-bold text-gray-800">${title}</div>${addr ? `<div class="text-xs text-gray-600">${addr}</div>` : ''}<div class="text-xs text-gray-500">Updated: ${dt}</div><div class="flex space-x-2 mt-1"><span class="px-2 py-0.5 rounded text-xs font-bold ${d.color}">${d.badge}</span><span class="px-2 py-0.5 rounded text-xs font-bold ${stColor}">${(d.status || 'draft').toUpperCase()}</span></div></div><div class="flex items-center space-x-2 shrink-0"><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-blue-700" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}')">${d.status === 'completed' ? 'View' : 'Edit'}</button><button class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded text-xs font-bold hover:bg-emerald-200" onclick="window.loadSavedDoc('${d.key}', '${d.col}', '${d.id}', true)">Duplicate</button><button class="bg-red-100 text-red-700 px-2.5 py-1 rounded text-xs font-bold hover:bg-red-200" onclick="window.deleteSavedDoc('${d.col}', '${d.id}')">Delete</button></div></div>`;
             }).join('');
         };
 
@@ -1076,7 +1080,7 @@
         // =====================================================================
         // DYNAMIC FORM RENDERER
         // =====================================================================
-        window.openDynamicForm = function(key, savedDocId = null, savedData = null, savedStatus = null) {
+        window.openDynamicForm = function(key, savedDocId = null, savedData = null, savedStatus = null, isDuplicate = false) {
             activeDynKey = key;
             dynPhotos = savedData?.photos ? [...savedData.photos] : [];
             const def = FORM_DEFS[key];
@@ -1087,11 +1091,15 @@
 
             document.getElementById('header-title').innerText = def.title;
             document.getElementById('header-subtitle').innerText = def.sub;
-            document.getElementById('dyn-doc-id').value = savedDocId || '';
+            document.getElementById('dyn-doc-id').value = isDuplicate ? '' : (savedDocId || '');
             document.getElementById('dyn-jobsite-select').value = '';
 
             const sb = document.getElementById('dyn-status-bar');
-            if (savedStatus) {
+            if (isDuplicate) {
+                sb.classList.remove('hidden');
+                sb.className = "bg-blue-100 text-blue-900 px-4 py-2 rounded text-sm font-bold block";
+                sb.innerText = "Duplicated Draft — Date updated to today. New signatures required.";
+            } else if (savedStatus) {
                 sb.classList.remove('hidden');
                 sb.className = savedStatus === 'completed' ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold block" : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold block";
                 sb.innerText = savedStatus === 'completed' ? "Document Completed" : "Draft Mode";
@@ -1136,7 +1144,7 @@
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     def.sigs.forEach(s => initPad(`dyn-sig-${s.id}`));
-                    if (savedData) populateDynamicData(def, savedData);
+                    if (savedData) populateDynamicData(def, savedData, isDuplicate);
                     else if (userProfile.company && document.getElementById('dyn-f-company')) {
                         document.getElementById('dyn-f-company').value = userProfile.company;
                     }
@@ -1161,11 +1169,30 @@
             return { fields, checks, sigs, photos: dynPhotos };
         }
 
-        function populateDynamicData(def, data) {
+        function populateDynamicData(def, data, isDuplicate = false) {
             if (data.fields) Object.entries(data.fields).forEach(([k, val]) => { const el = document.getElementById(`dyn-f-${k}`); if (el) el.value = val; });
+            if (isDuplicate) {
+                const today = getTodayIso();
+                ['date', 'reviewDate', 'serviceDate'].forEach(dateKey => {
+                    const el = document.getElementById(`dyn-f-${dateKey}`);
+                    if (el) el.value = today;
+                });
+            }
             if (data.checks) Object.entries(data.checks).forEach(([k, val]) => { const r = document.querySelector(`input[name="${k}"][value="${val}"]`); if (r) r.checked = true; });
-            if (data.sigs) def.sigs.forEach(s => { const sd = data.sigs[s.id]; if (!sd) return; document.getElementById(`dyn-signame-${s.id}`).value = sd.name || ''; document.getElementById(`dyn-ts-${s.id}`).innerText = sd.ts || ''; if (sd.sig && pads[`dyn-sig-${s.id}`]) pads[`dyn-sig-${s.id}`].fromDataURL(sd.sig); });
+            if (data.sigs) def.sigs.forEach(s => {
+                const sd = data.sigs[s.id];
+                if (!sd) return;
+                document.getElementById(`dyn-signame-${s.id}`).value = sd.name || '';
+                if (!isDuplicate) {
+                    document.getElementById(`dyn-ts-${s.id}`).innerText = sd.ts || '';
+                    if (sd.sig && pads[`dyn-sig-${s.id}`]) pads[`dyn-sig-${s.id}`].fromDataURL(sd.sig);
+                } else {
+                    document.getElementById(`dyn-ts-${s.id}`).innerText = '';
+                    if (pads[`dyn-sig-${s.id}`]) pads[`dyn-sig-${s.id}`].clear();
+                }
+            });
             checkDynAlert();
+            if (isDuplicate) showToast("Form duplicated! Review details and add new signatures.");
         }
 
         window.saveDynamic = async function(status, btnEl) {
@@ -1419,7 +1446,7 @@
         window.saveDraft = (b) => writeDoc('flhas', 'doc-id', 'FLHA', 'draft', getFlhaData(), b, 'Save Draft');
         window.submitForm = (b) => { if (!v('project-name')) return showToast("Enter Project Name", true); if (confirm("Submit FLHA?")) writeDoc('flhas', 'doc-id', 'FLHA', 'completed', getFlhaData(), b, 'Submit Document'); };
 
-        window.loadSavedDoc = async function(key, col, id) {
+        window.loadSavedDoc = async function(key, col, id, isDuplicate = false) {
             const snap = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, col, id));
             if (!snap.exists()) return showToast("Document not found!", true);
             const docData = snap.data();
@@ -1429,14 +1456,19 @@
                 resetFlha();
                 const d = docData.data || {};
                 const det = d.details || {};
-                document.getElementById('doc-id').value = id;
+                document.getElementById('doc-id').value = isDuplicate ? '' : id;
 
                 const sb = document.getElementById('form-status-bar');
                 sb.classList.remove('hidden');
-                sb.className = docData.status === 'completed'
-                    ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block"
-                    : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
-                sb.innerText = docData.status === 'completed' ? "Document Completed" : "Draft Mode";
+                if (isDuplicate) {
+                    sb.className = "bg-blue-100 text-blue-900 px-4 py-2 rounded text-sm font-bold mb-4 block";
+                    sb.innerText = "Duplicated Draft — Date updated to today. New signatures required.";
+                } else {
+                    sb.className = docData.status === 'completed'
+                        ? "bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-bold mb-4 block"
+                        : "bg-yellow-100 text-yellow-800 px-4 py-2 rounded text-sm font-bold mb-4 block";
+                    sb.innerText = docData.status === 'completed' ? "Document Completed" : "Draft Mode";
+                }
 
                 ['company-name:company', 'project-name:project', 'project-number:projNum', 'site-address:address', 'task-location:location', 'emergency-number:emergency', 'muster-point:muster', 'supervisor-name-field:supervisor', 'description-work:description'].forEach(pair => {
                     const [elId, prop] = pair.split(':');
@@ -1503,9 +1535,11 @@
                     initPad('sig-supervisor');
                     if (d.signatures?.supervisor) {
                         document.getElementById('supervisor-name-sig').value = d.signatures.supervisor.name || '';
-                        document.getElementById('ts-supervisor').innerText = d.signatures.supervisor.ts || '';
-                        if (d.signatures.supervisor.sig && pads['sig-supervisor']) {
-                            pads['sig-supervisor'].fromDataURL(d.signatures.supervisor.sig);
+                        if (!isDuplicate) {
+                            document.getElementById('ts-supervisor').innerText = d.signatures.supervisor.ts || '';
+                            if (d.signatures.supervisor.sig && pads['sig-supervisor']) {
+                                pads['sig-supervisor'].fromDataURL(d.signatures.supervisor.sig);
+                            }
                         }
                     }
                     if (d.signatures?.workers && d.signatures.workers.length) {
@@ -1516,17 +1550,20 @@
                             addWorkerSignature();
                             const row = wContainer.lastElementChild;
                             row.querySelector('.worker-name-input').value = w.name || '';
-                            row.querySelector('.timestamp-display').innerText = w.ts || '';
-                            const canvasId = row.querySelector('canvas').id;
-                            setTimeout(() => {
-                                initPad(canvasId);
-                                if (w.sig && pads[canvasId]) pads[canvasId].fromDataURL(w.sig);
-                            }, 80);
+                            if (!isDuplicate) {
+                                row.querySelector('.timestamp-display').innerText = w.ts || '';
+                                const canvasId = row.querySelector('canvas').id;
+                                setTimeout(() => {
+                                    initPad(canvasId);
+                                    if (w.sig && pads[canvasId]) pads[canvasId].fromDataURL(w.sig);
+                                }, 80);
+                            }
                         });
                     }
+                    if (isDuplicate) showToast("FLHA duplicated! Review details and add new signatures.");
                 }, 100);
             } else {
-                openDynamicForm(key, id, docData.data, docData.status);
+                openDynamicForm(key, isDuplicate ? null : id, docData.data, isDuplicate ? null : docData.status, isDuplicate);
             }
         };
 
